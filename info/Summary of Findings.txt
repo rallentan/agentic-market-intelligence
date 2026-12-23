@@ -1,0 +1,224 @@
+AI INVESTMENT AGENT NETWORK
+Summary of Findings | December 21, 2026
+Technology and cryptocurrency markets on Kraken
+
+RECOMMENDATION
+
+Build an investment research and paper-trading system first. Use specialist
+AI agents to read disclosures, evaluate news, identify risks and challenge
+investment ideas. Use independently tested code to calculate indicators,
+size positions and enforce portfolio limits. Require human approval before
+any live execution.
+
+The objective is long-term growth after costs within an investor-approved
+loss budget. The first test is whether the network improves decisions over
+a simpler strategy with comparable risk. The research does not establish
+that the system will outperform or prevent losses.
+
+
+1. WHAT THE LATEST RESEARCH SHOWS
+
+The following studies informed the design. The bracketed IDs correspond to
+the 100-source register in the 2026 folder. Several studies are preprints
+and their results require independent validation.
+
+TradingTeam | December 2026 [R06]
+Select specialists according to the market question and combine their
+findings with explicit calculations. This approach showed promising results
+in benchmark tests.
+
+Writing Rules and Returns-Only Inputs | December 2026 [R07]
+In one study, having a model develop fixed trading rules outperformed daily
+model decisions in 27 of 36 recent comparisons. Test both approaches with
+the same data, trading costs and risk limits.
+
+Agent4Crypto | November 2026 [R08]
+The researchers reported improvements from adapting the influence of
+aggressive, neutral and conservative agents in experiments on BTC, ETH and
+XRP. Those results cover only three assets. The investor's risk limits
+must remain independent of any learned trading preference.
+
+LLM Trading Agents Earn Beta, Not Alpha | November 2026 [R04]
+Across 91 runs of six models, the researchers found no statistically
+significant excess return from investment selection. Market and style
+exposures explained a median 78% of returns in that experiment.
+
+Multi-Agent Debate for Explainable Trading | September 2026 [R05]
+Across 210 simulations, the quality of the agents' arguments had little
+relationship to investment returns or Sharpe ratios. Record independent
+opinions before discussion and preserve material disagreements.
+
+FinSABER | KDD 2026 [R01]
+Reported advantages weakened when tested across two decades and more than
+100 symbols. The system should be evaluated through rising, falling and
+sideways markets, including assets that were subsequently delisted.
+
+
+2. PROPOSED AGENT NETWORK
+
+An investment director coordinates the following specialists. Each works
+from the same time-stamped data snapshot and submits evidence, uncertainties,
+a forecast horizon and the conditions that would invalidate its view.
+
+  - SEC filings analyst. Compare annual, quarterly and material-event
+    reports, amendments, disclosures and insider transactions.
+  - Technology analyst. Assess revenue growth, margins, capital spending,
+    cash flow, dilution, competitive position and management guidance.
+  - Crypto analyst. Review network activity, issuance, token unlocks,
+    liquidity, protocol economics and security incidents.
+  - Technical analyst. Interpret momentum, trend, volume, volatility,
+    spreads and market depth calculated by tested software.
+  - Sentiment analyst. Measure changes in investor attention and tone,
+    screening for promotions, bots and coordinated posting.
+  - News analyst. Verify material developments with primary sources and
+    group articles that repeat the same original story.
+  - Macroeconomic analyst. Monitor inflation, rates, employment, monetary
+    policy and other events that may affect both technology and crypto.
+
+The director consolidates the findings. An independent reviewer challenges
+the thesis and checks for unsupported claims. Portfolio software calculates
+proposed weights, overlapping exposures, hedge costs and potential losses.
+A separate risk service rejects violations even when all agents agree.
+A human reviews the final recommendation, including the option to do nothing.
+
+The daily report should include market developments, ranked opportunities,
+current and proposed weights, risks, evidence links and reasons to defer or
+reject a trade. Start with daily research and a weekly rebalancing review.
+Monitor outages and risk breaches between reviews.
+
+
+3. PRIORITY DATA SOURCES
+
+  Kraken [K01-K11, M01-M17]
+  Market eligibility, asset pairs, historical candles, trades, order books,
+  fees, delistings, market status and product-specific restrictions.
+
+  Technology and corporate fundamentals [F01-F15]
+  SEC EDGAR, issuer disclosures, Alpaca, Databento, OpenFIGI, exchange
+  calendars, fund holdings and semiconductor industry data.
+
+  Crypto fundamentals [C01-C08]
+  CoinGecko and Coin Metrics for asset identity and network data. Use
+  DefiLlama for protocol activity and incidents, Tokenomist for unlocks,
+  and primary project announcements to verify changes.
+
+  News and sentiment [N01-N10]
+  Alpaca News, GDELT, Alpha Vantage, Santiment and FinBERT. Add Reddit and
+  X where usage terms permit. Compare news alone with news plus social
+  sentiment to establish whether the additional data improves results.
+
+  Macroeconomics and allocation [A01-A11]
+  FRED and ALFRED, Federal Reserve and BLS release calendars, US Treasury
+  rates, and investor guidance on diversification and product risks.
+
+  Engineering and governance [T01-T14]
+  Kraken CLI for paper trading, TA-Lib for technical indicators, and
+  Cvxportfolio or PyPortfolioOpt for allocation and simulation. Evaluate
+  TradingAgents as a reference design and LangGraph or the OpenAI Agents
+  SDK for coordination. Apply OWASP guidance on untrusted inputs and
+  agent permissions.
+
+Confirm data coverage, historical availability, retention, automated use,
+AI processing and redistribution rights before connecting each provider.
+Some providers require subscriptions or commercial agreements.
+
+
+4. PORTFOLIO CONSTRUCTION AND HEDGING
+
+Obtain the investor's time horizon, holdings, spending currency, withdrawal
+needs, willingness and ability to bear losses, maximum acceptable drawdown
+and trading restrictions before assigning percentages.
+
+Capital preservation
+Protect near-term spending needs with appropriate cash or eligible
+short-term government instruments. Evaluate custody, currency, credit,
+duration and liquidity. A bond fund can lose value. Stablecoins carry
+issuer, redemption and depegging risks and should be tracked separately.
+
+Diversified growth
+Consider eligible broad-market funds and capped technology exposure.
+Include indirect holdings through funds when measuring issuer and sector
+concentration. A technology-heavy portfolio may remain highly concentrated
+even if it holds many securities.
+
+Speculative growth
+Treat cryptocurrencies, thinly traded assets and concentrated positions
+as higher-risk exposures. Set limits using potential loss, liquidity and
+correlation as well as dollar amounts. Count tokenized and direct exposure
+to the same underlying company together.
+
+Stress-test simultaneous technology and crypto declines, weekend gaps,
+liquidity shortages, stablecoin losses and exchange outages. Compare
+reducing exposure and increasing reserves with the cost and effectiveness
+of any proposed hedge. Model funding, margin, basis mismatch and
+liquidation risk. Exclude leveraged hedges from the initial pilot.
+
+
+5. KRAKEN CAPABILITIES AND LIMITATIONS
+
+Kraken CLI supports AI integration through the Model Context Protocol
+(MCP) and simulated trading at live market prices [T01-T02]. Use an
+isolated paper workspace without live credentials.
+
+Kraken's public exchange API covers spot markets, futures and tokenized
+equities through xStocks [K04]. Conventional stocks and ETFs are available
+to qualifying clients in supported US and EEA locations [K02-K03]. Public
+API execution for conventional brokerage stocks was not verified. Use a
+separate equity simulator and manual review until access is confirmed.
+
+xStocks have distinct rights, risks and geographic restrictions. US persons
+are excluded, and EEA access does not include API order-book trading
+[K05-K06]. Kraken Pro also restricts retail API access to equity perpetuals
+[K07]. Recheck account eligibility and product rules before implementation.
+
+
+6. DEVELOPMENT ROADMAP AND VALIDATION
+
+1. Build the data infrastructure. Store original sources, timestamps,
+   revisions, historical listings and permissions. Use only information
+   available at each decision time. Exclude incomplete market candles.
+
+2. Develop the specialist analysts. Check citations, calculations, entity
+   matching, duplicate news and conflicting evidence against human review.
+
+3. Implement portfolio analysis. Enforce exposure limits, diversification,
+   liquidity requirements, turnover constraints and drawdown procedures.
+
+4. Backtest chronologically. Reserve untouched test periods and compare
+   with cash, buy-and-hold, equal weighting, a risk-matched static mix, a
+   simple trend rule and a single analyst. Include fees, spreads, market
+   impact, delays, missed fills, subscriptions and model costs.
+
+5. Run forward paper trading. Measure net return, volatility, Sharpe and
+   Sortino ratios, maximum drawdown, recovery time, expected shortfall
+   and turnover. Remove individual agents and data feeds in turn to
+   measure their contribution. Test outages and manipulated content.
+
+6. Consider controlled live deployment only after separate authorization,
+   verified product access and successful risk and reconciliation tests.
+   Keep credentials outside agent access and prohibit withdrawals. Obtain
+   appropriate legal and compliance review if managing client assets.
+
+No trading accounts were connected, orders submitted or returns verified.
+The initial deliverable is a research plan. Actual portfolio allocations
+remain open until the investor's circumstances and risk limits are known.
+
+
+RESEARCH FILES
+
+The following paths are relative to this summary.
+
+2026/Kraken-research-guide.html
+    Searchable guide, implementation details, examples and source links.
+
+2026/market-research-sources.csv
+    Spreadsheet-ready register with all 100 references.
+
+2026/market-research-sources.json
+    Machine-readable register for application development.
+
+The register contains 43 core resources, 24 optional extensions, 6 sources
+for future live integration and 27 references. Each entry includes the
+original URL, access information, intended use and a verification check.
+The files link to external publications and data services. They do not
+contain offline copies of vendor datasets or third-party publications.
