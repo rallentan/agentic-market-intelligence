@@ -222,4 +222,14 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-/Project Lifecycle Log.txt
+/meta/
+
+# Local AMI runtime and build products
+/.tools/
+/frontend/node_modules/
+/frontend/dist/
+*.key
+*.pem
+*.dump
+*.pfx
+*.dpapi

@@ -24,6 +24,8 @@ M0–M2 implement local observation. M3–M4 establish paper operation. M5 can b
 
 ### M0 · Establish the boundaries
 
+[M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) conditionally closes this dependency for synthetic and public-data I02 work only. See the [backlog](../Backlog.md) for outstanding evidence and operational restrictions.
+
 Create a versioned Python application, React dashboard and PostgreSQL schema following [02](02%20-%20System%20Architecture.md), [11](11%20-%20Database%20and%20Data%20Structures.md) and [15](15%20-%20Security%20and%20Credential%20Management.md). Make book identity, decimal units, clock, event IDs, policy versions and correlation IDs common contracts before building adapters. Supply deterministic fixtures, a clock that tests can advance and a recording transport. Keep the owner's PC as the only dashboard entry point.
 
 Demonstrate a fresh installation, migration, restart and restore into an isolated instance. Verify authenticated stop status and unavailable-state behavior. Attempt a mismatched book read and confirm denial. No paid service or private credential is necessary for this demonstration.

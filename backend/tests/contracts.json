@@ -1,0 +1,21 @@
+{
+  "a": {
+    "source": "opening-v1",
+    "mode": "paper",
+    "currency": "USD",
+    "cash": "3000.00",
+    "equity": "12000.00",
+    "invested": "9000.00",
+    "committed": "0.00",
+    "reason": null
+  },
+  "missing": {
+    "cash": "3000.00",
+    "equity": null,
+    "invested": null,
+    "reason": "A holding has no verified mark."
+  },
+  "unknown": {
+    "detail": "Stop status unknown"
+  }
+}

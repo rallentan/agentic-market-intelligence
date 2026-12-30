@@ -1,10 +1,10 @@
 # AMI · Iteration plan
 
-**Planning draft 0.3 · 23 December 2026** · [Development roadmap](../design/22%20-%20Development%20Roadmap.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [Standards](00%20-%20Development%20Standards.md)
+**Planning draft 0.6 · 28 December 2026** · [Development roadmap](../design/22%20-%20Development%20Roadmap.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [Standards](00%20-%20Development%20Standards.md)
 
 **First demonstration.** Open the authenticated Windows dashboard, inspect a $12,000 synthetic portfolio, activate the master stop and see the same stop after a restart. The second demonstration uses a separate read-only Kraken observation view and shows the difference between a complete account snapshot and a partial import.
 
-Both specifications have undergone a document review. Their implementation checks are still unrun. Their [engineering and Kraken references](../../info/2026/Iteration%20references/) are saved as direct links. Implementation has not begun. The numbers below describe the proposed sequence and dependencies. They carry no estimate of elapsed time and grant no access to an account.
+[M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) · Conditionally accepted for sequencing. I02 may proceed with synthetic fixtures and public data under the [backlog](../Backlog.md) restrictions. See [status](../../STATUS.md) for the handoff and [iteration references](../../info/2026/Iteration%20references/) for sources.
 
 ## 1. How to read the plan
 
@@ -111,8 +111,8 @@ Follow the [open decisions](../design/01%20-%20Software%20Requirements%20Specifi
 
 1. **Plan and review.** Check the next demonstration, affected requirements, expected results, dependencies and explicit exclusions against the current designs. Complete the [impact assessment](../design/27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md) for the iteration, including protected behavior, migration and rollback.
 2. **Implement.** Deliver changes in small, reviewable steps. Establish controls before the first dependent operation. I06 delivers the shared budget controls. Until they are available, use fixtures or verified no-cost reads in I02–I05. If a required source would incur charges, bring the spending controls forward or record that source as blocked. Record operational costs from the first paid request, decision evidence from the first recommendation and lots from the first financial event.
-3. **Verify.** Execute the [standard checks](00%20-%20Development%20Standards.md), prior regression cases and iteration-specific failure tests. Preserve versions, commands, results and known gaps.
-4. **Review independently.** Examine the actual changes for authority, data quality, security, accounting and design deviations. Compare actual modules, dependencies and side effects with the forecast. Resolve material findings and repeat affected checks.
+3. **Verify.** Follow the [verification frequency rules](00%20-%20Development%20Standards.md#verification-frequency). Include prior regressions and iteration-specific failure cases in the single handoff run. Preserve versions, commands, results and known gaps.
+4. **Review independently.** Use the [independent review procedure](00%20-%20Development%20Standards.md#independent-review-procedure). Examine the actual changes for authority, data quality, security, accounting and design deviations. Compare actual modules, dependencies and side effects with the forecast. Resolve blockers, record advisory work separately and repeat affected checks. Return corrected work for independent verification before owner acceptance.
 5. **Demonstrate.** Follow the owner walkthrough. Record what was shown and whether it used fixtures, recorded responses or authorized observations.
 6. **Close.** Update [traceability](00%20-%20Requirements%20Traceability.md), project status and decisions. Record actual impact, supporting evidence, the reviewed Git checkpoint and remaining blocks. Prepare the next detailed specification.
 

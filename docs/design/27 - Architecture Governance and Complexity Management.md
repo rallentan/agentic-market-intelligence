@@ -1,6 +1,6 @@
 # 27 · Architecture governance and complexity management
 
-**AMI** · Design draft 0.1 · 23 December 2026 · [Principles](23%20-%20Software%20Architecture%20Principles.md) · [Iteration plan](../iterations/00%20-%20Iteration%20Plan.md) · [Development standards](../iterations/00%20-%20Development%20Standards.md)
+**AMI** · Design draft 0.5 · 29 December 2026 · [Principles](23%20-%20Software%20Architecture%20Principles.md) · [Iteration plan](../iterations/00%20-%20Iteration%20Plan.md) · [Development standards](../iterations/00%20-%20Development%20Standards.md)
 
 An iteration should leave the next change easier to reason about. Before writing code, identify which behavior can change, who owns it and which existing examples must still pass. At close, compare that forecast with the actual changes and test results. Keep both in the iteration record.
 
@@ -65,6 +65,7 @@ Put the assessment in the detailed iteration specification before implementation
 | Dependencies | List new permitted edges, packages, runtime services and their justification. |
 | External effects | Bound reads, writes, credentials, notifications, privacy and possible cost. |
 | Class and regression risk | Identify the widest effect and highest consequence, including failure cases. |
+| Concurrent operations | For each shared invariant, record the competing paths, decision point, lock order, failure outcome and deterministic test using [design 28, section 6](28%20-%20Concurrency%20and%20Consistency%20Strategy.md#6-required-evidence-for-a-changed-workflow). |
 | Regression suite | Cite earlier and new cases, boundary checks and required evidence. |
 | Rollback | Describe how to disable the change, preserve committed facts, restore a compatible release and verify recovery. |
 
@@ -81,12 +82,22 @@ These are proposed engineering checks. They supplement the requirement cases in 
 | ARCH3 · Data ownership | Fast + Integration | A migration adds an unowned table, a repository writes another owner's records or a runtime identity can read or write outside its grant. |
 | ARCH4 · Contract compatibility | Fast + Integration | A stored fixture or previous client silently changes meaning. Exercise missing, null, zero, unit, precision, scope, stale version and permission cases. |
 | ARCH5 · Capability exclusion | Integration + Browser | An excluded route, job, credential resolver or transport is reachable under the pilot profile. A hidden button alone cannot establish exclusion. |
-| ARCH6 · Invariants and failure recovery | Fast + Integration | The examples in [26](26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md) produce partial effects, duplicate postings, stale authority, a lost stop or an unsafe retry. Use controlled clocks and barriers. |
+| ARCH6 · Invariants and failure recovery | Fast + Integration + Browser | The examples in [26](26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md) produce partial effects, duplicate postings, stale authority, a lost stop or an unsafe retry. Use controlled clocks and barriers. Require a signed-in owner to reach Stop from initial load, reload and reconnect during a catalog stall. Include the relevant contention and progress checks from [28](28%20-%20Concurrency%20and%20Consistency%20Strategy.md). |
 | ARCH7 · Critical workflow coverage | All | A required scenario loses its linked executable case, a skipped case appears as a pass or the owner sees a result inconsistent with durable state. |
 
-Use a small import graph check or a suitable linter. Exercise it with isolated invalid samples, including a private import and a cycle. Inspect dynamic registration in the assembled application. Maintain a record-owner map alongside migrations and compare it with the migrated schema. Review SQL and mappings against that map. Use disposable PostgreSQL to attempt forbidden operations under real runtime roles.
+For ARCH1–3, pair each forbidden example with a permitted one. Record the supported forms and any blind spots. Use the smallest check that distinguishes the pair.
+
+- **ARCH1.** Apply [the layer matrix](25%20-%20Module%20Dependencies%20and%20Interfaces.md#1-source-layout-and-import-direction) to files and nested packages. Test a nested workflow using a public contract versus a concrete adapter, and infrastructure importing its own domain versus presentation. Include aliases, relative imports, re-exports and cycles. Workflows and presentation must use public readers. Reject database driver imports and direct reads in both layers. Inspect dynamic registration in the assembled application.
+- **ARCH2.** Compare a domain calculation using a supplied time or identifier with one obtaining its own clock or random value. Reject domain conversions that select the host time zone implicitly. Accept a supplied explicit zone. Cover direct and aliased calls.
+- **ARCH3.** Compare the migration owner map with the migrated schema. Check SQL in recognized database calls and SQL sources, including literals passed through known bindings. Check every supported write target, including qualified and multiple targets. Leave unrelated messages and comments alone. Pair an owner write with a foreign write. Flag unrecognized writes for explicit review and document migration exceptions. Verify effective grants on disposable PostgreSQL under the actual runtime roles.
 
 A shared database identity may have legitimate access to several modules in a single transaction. Grants alone cannot distinguish Python callers under that identity. Verify repository use and workflow participants in tests and review. Keep privileged identities separate where [security](15%20-%20Security%20and%20Credential%20Management.md) requires it.
+
+Bound the automated guarantee to the documented imports, calls and SQL forms. Record unsupported database operations for human review. A failed sample establishes a limit in the checker. Report an application violation only with separate application evidence. Apply the [independent review rules](21%20-%20Testing%20and%20Acceptance%20Criteria.md#independent-iteration-review) when deciding whether a new example breaks a required guarantee.
+
+**I01 advisory limits (R5-06, R5-07).** Review implicit local time in direct or simply aliased `datetime.fromtimestamp(0)` and unbound `datetime.astimezone(value)` manually. The current samples cover selected bound methods and aliases. Examine SQL findings in context. A quoted value in a SELECT containing “Please update your records” can be mistaken for a write. Preserve the paired enforcement examples, cycle and assembly checks, ownership review, contracts and effective role tests. No general semantic analysis, complete alias resolution or SQL parsing is promised.
+
+For ARCH6 and ARCH7, derive expected outcomes from the iteration’s transition rules independently of the production checks. Verify the original failure and a different entry point or ordering. Match executable case IDs with actual outcomes and durable effects. An absent, skipped or failed mandatory case prevents a pass. Repeating a passing suite cannot establish an untested ordering.
 
 Run focused tests during development and the full standard checks at close. For high-risk changes, retain evidence of failure injection, recovery and independent review of the affected invariants. A blocked external check stays blocked. A passing fixture does not establish real account access or readiness.
 
@@ -113,4 +124,4 @@ Keep a substantial decision beside the design it changes. Record the date, statu
 
 For example, an I18 report that needs a fee should read the existing posting. If the current query omits the amount, extend that query and test earlier readers. If the change would redefine when fees reduce settled cash, reopen the portfolio and execution contracts, test historical records and repeat the fill and recovery drills. Those two changes carry very different regression risk.
 
-[Return to the iteration plan](../iterations/00%20-%20Iteration%20Plan.md) · [Development standards](../iterations/00%20-%20Development%20Standards.md)
+[Continue to 28 · Concurrency and consistency strategy](28%20-%20Concurrency%20and%20Consistency%20Strategy.md) · [Iteration plan](../iterations/00%20-%20Iteration%20Plan.md) · [Development standards](../iterations/00%20-%20Development%20Standards.md)

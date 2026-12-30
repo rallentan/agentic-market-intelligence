@@ -1,0 +1,566 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: #172539;
+  font:
+    14px/1.45 "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+}
+button:hover {
+  background: #1725390c;
+}
+button:disabled {
+  opacity: 0.6;
+}
+button:focus-visible,
+select:focus-visible,
+.field:focus-within {
+  outline: 3px solid #3684df;
+  outline-offset: 3px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 29px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+p,
+footer,
+.meta,
+.title > span,
+.asof {
+  color: #596b7d;
+}
+.wrap {
+  width: min(1080px, 92%);
+  margin: auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #dfe5ea;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+header .wrap,
+.brand,
+.no,
+.status,
+.heading,
+.caption,
+.title,
+.health,
+.health div,
+.instrument,
+.asof,
+.legend,
+.actions,
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header .wrap {
+  min-height: 72px;
+}
+.brand {
+  letter-spacing: -1px;
+  font-size: 23px;
+  font-weight: 750;
+  gap: 7px;
+}
+.badge,
+small {
+  letter-spacing: 1.25px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #00795e;
+}
+.badge {
+  background: #e3f7f0;
+  padding: 4px 9px;
+  border-radius: 5px;
+  margin-right: auto;
+}
+.no {
+  color: #596b7d;
+  gap: 6px;
+  font-size: 13px;
+}
+.stop {
+  color: white;
+  background: #bc3545;
+  padding: 0 16px;
+  height: 39px;
+}
+.stop:hover {
+  background: #982035;
+}
+.exit {
+  padding: 8px;
+}
+.status {
+  margin: 20px 0 28px;
+  border: 1px solid #cce6de;
+  border-radius: 10px;
+  background: #e9f6f1;
+  color: #11644f;
+  padding: 8px 16px;
+  min-height: 50px;
+}
+.status button {
+  margin-left: auto;
+}
+.halt {
+  background: #fff0f0;
+  border-color: #f5cccc;
+  color: #9e2332;
+}
+.uncertain {
+  background: #fff5e1;
+  border-color: #ecdbb9;
+  color: #815514;
+}
+.meta {
+  font-size: 13px;
+}
+.heading,
+.title,
+.caption,
+.legend,
+.actions {
+  justify-content: space-between;
+}
+.heading {
+  margin-bottom: 20px;
+}
+select {
+  background: white;
+  border: 1px solid #ced8e1;
+  min-width: 132px;
+  height: 40px;
+}
+.summary,
+.card,
+.loginCard,
+dialog {
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #dee4eb;
+  box-shadow: 0 2px 4px #11335104;
+  overflow: hidden;
+}
+.summary {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  margin-bottom: 20px;
+}
+.equity {
+  background: #152840;
+  color: white;
+  padding: 24px 28px;
+}
+.caption {
+  color: #d0dfed;
+  font-weight: 500;
+}
+.caption small {
+  color: #b9cadb;
+}
+.equity strong {
+  display: block;
+  font-size: 36px;
+  letter-spacing: -1.2px;
+  margin: 3px 0 14px;
+}
+.bar {
+  height: 7px;
+  width: 100%;
+  border-radius: 6px;
+  display: block;
+}
+.legend {
+  font-size: 12px;
+  margin-top: 7px;
+  color: #aec2d5;
+}
+.legend span:first-child {
+  color: #6fe9ca;
+}
+.balances {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding: 16px;
+}
+.balances div {
+  display: grid;
+  gap: 6px;
+  padding-left: 12%;
+  color: #58697c;
+}
+.balances div + div {
+  border-left: 1px solid #e1e6ee;
+}
+.balances b {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  color: #18283e;
+}
+.title {
+  padding: 18px 24px;
+}
+.title > span,
+footer,
+.asof {
+  font-size: 13px;
+}
+.count {
+  font-size: 12px;
+  color: #5f6f82;
+  background: #eef1f6;
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-left: 6px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+}
+th,
+td {
+  padding: 13px 24px;
+  border-top: 1px solid #e9edf1;
+}
+th {
+  background: #f9fafc;
+  color: #52637a;
+  font-size: 12px;
+  font-weight: 600;
+  padding-block: 10px;
+}
+th:nth-child(-n + 2),
+td:nth-child(-n + 2) {
+  text-align: left;
+}
+.instrument {
+  font-weight: 600;
+}
+.icon {
+  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.stock {
+  background: #e4f4ef;
+  color: #08765f;
+}
+.etf {
+  color: #475fc0;
+  background: #eaf0ff;
+}
+.crypto {
+  background: #fff1dd;
+  color: #a65b04;
+}
+.asof {
+  margin: 10px 3px 20px;
+  gap: 6px;
+}
+.health {
+  justify-content: space-between;
+  padding: 20px 24px;
+  flex-wrap: wrap;
+}
+.health div {
+  color: #52637a;
+  gap: 7px;
+  font-size: 13px;
+}
+.health svg {
+  width: 16px;
+}
+.health b {
+  color: #1a3047;
+}
+.empty {
+  padding: 24px;
+}
+footer {
+  margin: 12px 3px 30px;
+}
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+}
+.loginCard {
+  width: min(420px, 100%);
+  box-shadow: 0 18px 60px #0a2b4810;
+}
+.art {
+  background: #152840;
+  color: #45dcbc;
+  height: 136px;
+  position: relative;
+}
+.art > svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.67;
+}
+.art .brand {
+  position: absolute;
+  top: 23px;
+  left: 30px;
+  color: white;
+}
+form {
+  padding: 30px 34px 0;
+}
+form h1 {
+  margin-top: 4px;
+}
+form label {
+  font-weight: 600;
+  display: block;
+  margin: 22px 0 6px;
+}
+.field {
+  padding-left: 12px;
+  border: 1px solid #b7c3cf;
+  border-radius: 8px;
+  color: #52637a;
+  height: 44px;
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  border: 0;
+}
+.field button svg {
+  width: 17px;
+}
+.primary {
+  color: white;
+  background: #08775e;
+  min-height: 42px;
+}
+.primary:hover {
+  background: #005441;
+}
+form .primary {
+  width: 100%;
+  margin: 20px auto 4px;
+}
+form footer {
+  text-align: center;
+}
+.error {
+  color: #a22b2b;
+  margin: 12px 0;
+}
+.equity p {
+  color: white;
+}
+dialog {
+  padding: 26px;
+  width: min(420px, 94%);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #0f1a2e70;
+}
+dialog p {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.actions {
+  margin: 20px 0;
+}
+dialog .stop {
+  width: 100%;
+}
+@media (max-width: 860px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+  .balances div {
+    padding-left: 8%;
+  }
+  .health h2 {
+    width: 100%;
+  }
+  th,
+  td {
+    padding: 12px;
+  }
+  .no {
+    font-size: 12px;
+  }
+}
+@media (max-width: 660px) {
+  header .wrap {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 0;
+  }
+  .no {
+    order: 5;
+    width: 100%;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 3px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  .stop {
+    font-size: 12px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .badge {
+    font-size: 9px;
+    padding: 3px;
+  }
+  .status {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .meta {
+    width: 100%;
+    order: 3;
+  }
+  .status button {
+    padding: 0;
+    font-size: 12px;
+  }
+  .heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .equity {
+    padding: 20px;
+  }
+  .balances {
+    padding: 14px 6px;
+  }
+  .balances div {
+    font-size: 11px;
+    padding-left: 5%;
+  }
+  .balances b {
+    font-size: 14px;
+  }
+  .title {
+    padding: 14px;
+  }
+  thead {
+    position: absolute;
+    clip-path: inset(100%);
+  }
+  table,
+  tbody {
+    display: block;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 12px 14px;
+    border-top: 1px solid #e7edf1;
+  }
+  td {
+    padding: 6px 0;
+    border: 0;
+    font-size: 13px;
+  }
+  td:first-child {
+    grid-column: 1/-1;
+  }
+  td[data-label]:before {
+    display: block;
+    content: attr(data-label);
+    color: #58697c;
+    font-size: 11px;
+  }
+  .health {
+    display: grid;
+    gap: 12px;
+  }
+  .asof {
+    font-size: 11px;
+  }
+  .loginCard form {
+    padding: 24px 20px 0;
+  }
+}
+time {
+  overflow-wrap: anywhere;
+}
+time span {
+  white-space: normal;
+}
+dialog[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+}
+.terms {
+  overflow: auto;
+  min-height: 0;
+}
+@media (max-height: 460px) {
+  dialog {
+    padding: 10px 16px;
+  }
+  .actions {
+    margin: 8px 0;
+  }
+  dialog p {
+    margin: 6px 0;
+  }
+}

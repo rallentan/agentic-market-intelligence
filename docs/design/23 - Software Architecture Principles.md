@@ -1,6 +1,6 @@
 # 23 · Software architecture principles
 
-**AMI** · Design draft 0.1 · 23 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [System architecture](02%20-%20System%20Architecture.md) · [Next · Domain model](24%20-%20Domain%20Model%20and%20Bounded%20Contexts.md)
+**AMI** · Design draft 0.2 · 26 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [System architecture](02%20-%20System%20Architecture.md) · [Next · Domain model](24%20-%20Domain%20Model%20and%20Bounded%20Contexts.md)
 
 An AMI iteration should deliver one observable improvement while leaving unrelated behavior intact. For instance, after I02 the owner can inspect Kraken observations. An I01 paper book must still open with its original balances, and the same master stop must still work when Kraken is unreachable.
 
@@ -16,8 +16,9 @@ Use **a modular monolith with domain boundaries and ports and adapters**. Organi
 | Which code may depend on which modules? | [25 · Module dependencies and interfaces](25%20-%20Module%20Dependencies%20and%20Interfaces.md) |
 | What must succeed together, and what can wait? | [26 · Events and transactions](26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md) and [database design](11%20-%20Database%20and%20Data%20Structures.md) |
 | What evidence justifies the change? | [27 · Governance](27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md), [acceptance](21%20-%20Testing%20and%20Acceptance%20Criteria.md) and [development standards](../iterations/00%20-%20Development%20Standards.md) |
+| Which operations can run concurrently, and which must wait? | [28 · Concurrency and consistency](28%20-%20Concurrency%20and%20Consistency%20Strategy.md) |
 
-The five architecture documents guide implementation across I01–I23. Design numbers and iteration numbers are independent. These decisions preserve the owner's policies, the acceptance boundaries D1–D5 and the existing restrictions on live access.
+Designs 23–28 guide implementation across I01–I23. Design numbers and iteration numbers are independent. These decisions preserve the owner's policies, the acceptance boundaries D1–D5 and the existing restrictions on live access.
 
 ## 2. Decisions and their limits
 

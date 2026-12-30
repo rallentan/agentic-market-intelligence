@@ -1,10 +1,10 @@
 # 21 · Testing and acceptance criteria
 
-**AMI** · Design draft 0.2 · 23 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [Requirements](01%20-%20Software%20Requirements%20Specification.md) · [Next · Roadmap](22%20-%20Development%20Roadmap.md)
+**AMI** · Design draft 0.4 · 29 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [Requirements](01%20-%20Software%20Requirements%20Specification.md) · [Next · Roadmap](22%20-%20Development%20Roadmap.md)
 
 Acceptance answers three questions in order. Did AMI respect authority and preserve the money records? Could the owner operate and recover it under realistic failures? Did the strategy deliver enough benefit after costs to warrant the proposed risk? A favorable return cannot compensate for a failed control.
 
-This is a test specification. The checks below have no recorded implementation results. The production performance and reliability thresholds in D5 remain open.
+This specification defines acceptance. The [traceability register](../iterations/00%20-%20Requirements%20Traceability.md) records implementation and review results by candidate. The production performance and reliability thresholds in D5 remain open.
 
 ## 1. Evidence by test level
 
@@ -20,6 +20,25 @@ This is a test specification. The checks below have no recorded implementation r
 Tie each result to requirement ID, test case, artifact version, deployment, book, policy, input versions, timestamp, expected result and actual evidence. Give every case a status of passed, failed, blocked or unrun. A blocked or unrun mandatory case cannot count as a pass. Exclude raw credentials, private statements and restricted source content from test bundles.
 
 Run destructive and failure tests only in isolation. Test database races on PostgreSQL. Exercise the full transaction retry after serialization failure using the [database isolation guidance](https://www.postgresql.org/docs/current/transaction-iso.html). A retried database transaction must never repeat a network send. Routine regression tests require no paid calls. Account rights and hosted behavior need separate evidence before production review.
+
+### Independent iteration review
+
+Freeze the candidate identity, iteration specification, applicable requirements, architecture checks, supported environment, explicit exclusions and owner-only steps before review. Preserve earlier findings and evidence. Additional scenarios may demonstrate a violation of an existing rule even when every named example passes. Record a new requirement separately and decide its scope before making it mandatory.
+
+Rate impact within the reviewed scope. Use **Critical** for immediate severe harm, **High** for loss of a core guarantee, **Medium** for a bounded correctness or coverage gap and **Low** for minor impact. Separately record its basis and whether it blocks acceptance. Cite the governing rule or explain the newly discovered risk.
+
+| Basis | Effect on acceptance |
+| --- | --- |
+| Existing acceptance requirement violated | Block. Identify the failing case or architecture obligation and expected outcome. |
+| Existing safety or financial integrity invariant violated | Block even if this exact ordering or input was absent from the scripted checks. |
+| Newly discovered material safety risk | Block pending resolution. State the credible failure path, consequence and evidence. Preserve the affected restriction. |
+| Unspecified behavior | Assess impact explicitly. Record who must decide and why. If the decision is necessary to judge a mandatory outcome, mark evidence insufficient until resolved. Escalate a material safety risk under the preceding rule. |
+| Optional hardening | Record the benefit and residual exposure for prioritization. Advisory unless an independent blocking basis is established. |
+| Maintainability improvement | Record the concrete maintenance cost and recommendation. Advisory unless it violates a mandatory rule. |
+
+**Decision.** A demonstrated blocker means **FAIL**. With no demonstrated blocker, missing or inconclusive mandatory evidence means **INSUFFICIENT EVIDENCE**. Otherwise report **PASS for the reviewed scope**, list advisory items and hand off to the owner. A blocker takes precedence over missing evidence. Keep deferred owner checks separate from the independent verdict and open until completed. Passing a fixture review confers no trading authority.
+
+For example, a browser showing stopped and clear simultaneously violates the owner feedback requirement. An invalid worker lease or conflicting completion evidence fails I01 recovery. A discrepancy confined to the historical retry total of the synthetic opening job falls outside that guarantee. Apply the [review procedure](../iterations/00%20-%20Development%20Standards.md#independent-review-procedure) and preserve the separate release gates in section 5.
 
 ## 2. Reference scenarios
 

@@ -1,0 +1,176 @@
+tests/test_browser.py::test_I01_T01_T04_T05_T06_T09
+tests/test_browser.py::test_M4_M5_L2_chrome
+tests/test_browser.py::test_L1_chrome_launcher_and_tls
+tests/test_fast.py::test_ARCH1_ARCH2
+tests/test_fast.py::test_ARCH3_owners
+tests/test_fast.py::test_ARCH4_precision
+tests/test_fast.py::test_ARCH7_workflows
+tests/test_fast.py::test_M8_layers[modules.a.application-from .infrastructure import Adapter]
+tests/test_fast.py::test_M8_layers[modules.a.infrastructure-from ami import modules]
+tests/test_fast.py::test_M8_layers[modules.a.domain.rules-import fastapi]
+tests/test_fast.py::test_M8_layers[modules.a.domain-from datetime import datetime as d; d.now()]
+tests/test_fast.py::test_M8_layers[modules.a.domain-from ami.shared import utcnow as clock; clock()]
+tests/test_fast.py::test_M8_layers[modules.a.domain-import ami.shared as shared; shared.utcnow()]
+tests/test_fast.py::test_M8_layers[modules.a.__init__-from .infrastructure import Adapter]
+tests/test_fast.py::test_M8_layers[modules.a.infrastructure-from urllib.request import urlopen]
+tests/test_fast.py::test_M8_layers[workflows-from ami.modules.a.hidden.public import Adapter]
+tests/test_fast.py::test_M8_sql
+tests/test_fast.py::test_M8_outcome_and_egress
+tests/test_integration.py::test_I01_T01_T09
+tests/test_integration.py::test_I01_T02[True]
+tests/test_integration.py::test_I01_T02[False]
+tests/test_integration.py::test_I01_T03_T04
+tests/test_integration.py::test_I01_T05_T07_worker[2026-11-01T06:30:00Z]
+tests/test_integration.py::test_I01_T06_trace
+tests/test_integration.py::test_I01_T06_reverse_and_race
+tests/test_integration.py::test_I01_T07_rollback
+tests/test_integration.py::test_I01_T08_restore
+tests/test_integration.py::test_ARCH3_grants
+tests/test_integration.py::test_I01_T08_cold_copy
+tests/test_integration.py::test_I01_T05_failed_worker_retries_one_job
+tests/test_integration.py::test_I01_T06_two_sessions
+tests/test_integration.py::test_H4_reject_inherited_routing[PGHOSTADDR]
+tests/test_integration.py::test_H4_reject_inherited_routing[PGHOST]
+tests/test_integration.py::test_H4_reject_inherited_routing[PGPORT]
+tests/test_integration.py::test_H4_reject_inherited_routing[PGSERVICE]
+tests/test_integration.py::test_H4_reject_inherited_routing[PGSERVICEFILE]
+tests/test_integration.py::test_M6_protection_and_runtime_role
+tests/test_integration.py::test_M3_uncertain_cluster_preserved
+tests/test_integration.py::test_H1_stalled_projection[stop]
+tests/test_integration.py::test_H1_stalled_projection[switch]
+tests/test_integration.py::test_H1_stalled_projection[logout]
+tests/test_integration.py::test_H2_clock_reversal
+tests/test_integration.py::test_H2_before_login
+tests/test_integration.py::test_H3_contradiction[UPDATE control SET stopped=false]
+tests/test_integration.py::test_H3_contradiction[DELETE FROM receipt]
+tests/test_integration.py::test_H3_contradiction[DELETE FROM audit WHERE event='stop']
+tests/test_integration.py::test_H3_contradiction[DELETE FROM audit WHERE event='sign-in']
+tests/test_integration.py::test_H3_contradiction[UPDATE audit SET context_version=99 WHERE event='stop']
+tests/test_integration.py::test_H3_contradiction[DELETE FROM audit WHERE event='bootstrap']
+tests/test_integration.py::test_H3_contradiction[UPDATE schema_revision SET version=99]
+tests/test_integration.py::test_M7_evidence
+tests/test_integration.py::test_H3_parallel_identical
+tests/test_integration.py::test_M1_exact_source_and_database
+tests/test_integration.py::test_M2_exact_worker_and_recovery
+tests/test_integration.py::test_L2_worker_boundaries
+tests/test_integration.py::test_L3_first_install_retry
+tests/test_integration.py::test_M9_reject_unknown_body
+tests/test_integration.py::test_ARCH3_legacy_upgrade
+tests/test_integration.py::test_M9_ARCH4_v1
+tests/test_integration.py::test_M8_ARCH3_effective_privileges
+tests/test_integration.py::test_M8_ARCH5_capabilities
+tests/test_integration.py::test_H4_admin_path
+tests/test_integration.py::test_M8_ARCH6_forced_order[stop]
+tests/test_integration.py::test_M8_ARCH6_forced_order[release]
+tests/test_integration.py::test_M8_ARCH6_disconnect_after_control_update
+tests/test_browser.py::test_R2_05_server_expiry[False]
+tests/test_browser.py::test_R2_05_server_expiry[True]
+tests/test_browser.py::test_R2_07_drain
+tests/test_fast.py::test_R2_08_layers[presentation-from .infrastructure import Repository]
+tests/test_fast.py::test_R2_08_layers[presentation.views-from ..infrastructure import Repository as R]
+tests/test_fast.py::test_R2_08_layers[domain-open('settings.txt')]
+tests/test_fast.py::test_R2_08_layers[domain.rules-read = open; read('file')]
+tests/test_fast.py::test_R2_08_ownership[TRUNCATE job, control]
+tests/test_fast.py::test_R2_08_ownership[truncate table public.job,\n "public"."control" restart identity]
+tests/test_fast.py::test_R2_08_ownership[TRUNCATE ONLY job, ONLY control CASCADE]
+tests/test_integration.py::test_R2_06_worker_secret[False]
+tests/test_integration.py::test_R2_06_worker_secret[True]
+tests/test_integration.py::test_R2_04_revision_two_upgrade
+tests/test_integration.py::test_R2_01_expiry_while_waiting[control]
+tests/test_integration.py::test_R2_01_expiry_while_waiting[preview]
+tests/test_integration.py::test_R2_01_expiry_while_waiting[audit]
+tests/test_integration.py::test_R2_01_expiry_while_waiting[read]
+tests/test_integration.py::test_R2_01_reversal_inside_command
+tests/test_integration.py::test_R2_02_blocked_switch[catalog]
+tests/test_integration.py::test_R2_02_blocked_switch[foreign_key]
+tests/test_integration.py::test_R2_02_logout_order[logout]
+tests/test_integration.py::test_R2_02_logout_order[stop]
+tests/test_integration.py::test_R2_03_history[superseded]
+tests/test_integration.py::test_R2_03_history[closed]
+tests/test_integration.py::test_R2_03_history[duplicate]
+tests/test_integration.py::test_R2_03_unique_preview
+tests/test_integration.py::test_R2_04_recovery[owner]
+tests/test_integration.py::test_R2_04_recovery[verifier]
+tests/test_integration.py::test_R2_04_recovery[history]
+tests/test_integration.py::test_R2_04_recovery[gap]
+tests/test_integration.py::test_R2_04_recovery[restart]
+tests/test_integration.py::test_R2_04_recovery[missing_middle]
+tests/test_integration.py::test_R2_04_recovery[future]
+tests/test_integration.py::test_R2_01_login_deadline
+tests/test_integration.py::test_R2_02_stale_selection[logout]
+tests/test_integration.py::test_R2_02_stale_selection[selection]
+tests/test_integration.py::test_R2_04_first_heartbeat_race
+tests/test_browser.py::test_R3_catalog_outage
+tests/test_browser.py::test_R3_initial_service_failure
+tests/test_browser.py::test_R3_reverse_delivery
+tests/test_fast.py::test_R3_layers[workflows.books.refresh-from ...modules.policy.public import Scope as S-from ...modules.policy.infrastructure import Repository as R]
+tests/test_fast.py::test_R3_layers[modules.a.infrastructure.reader-from ..domain import amount as parse-from ..presentation import page as view]
+tests/test_fast.py::test_R3_layers[modules.a.application.use-from ..public import Context-from ..presentation import Login]
+tests/test_fast.py::test_R3_layers[modules.a.presentation.panel-from ..application import select-from ..domain import decide]
+tests/test_fast.py::test_R3_layers[modules.a.domain.rules-from uuid import UUID as ID; ID(int=7)-from uuid import uuid7 as fresh; fresh()]
+tests/test_fast.py::test_R3_layers[modules.a.domain-import uuid; uuid.UUID(int=1)-import uuid as ids; ids.uuid6()]
+tests/test_fast.py::test_R3_layers[modules.a.domain-def read(now): return now-from datetime import datetime as d; getattr(d,'now')()]
+tests/test_fast.py::test_R3_layers[modules.a.domain-from datetime import datetime as d; d(2020,1,1)-from datetime import datetime as d; clock=d.now; clock()]
+tests/test_fast.py::test_R3_layers[modules.a.infrastructure-import psycopg-import httpx2 as client]
+tests/test_fast.py::test_R3_layers[shared.ids-from uuid import UUID-from ami.modules.policy.public import Scope]
+tests/test_fast.py::test_R3_layers[modules.a.application.__init__-from typing import Protocol-from ..infrastructure import Repository as Repo]
+tests/test_fast.py::test_R3_writers[MERGE INTO control USING job ON false WHEN MATCHED THEN DELETE]
+tests/test_fast.py::test_R3_writers[COPY public.control FROM STDIN]
+tests/test_fast.py::test_R3_writers[UPDATE /* change */ control SET stopped=true]
+tests/test_fast.py::test_R3_writers[DELETE FROM ONLY public.control]
+tests/test_fast.py::test_R3_writers[WITH j AS (DELETE FROM job RETURNING id) INSERT INTO public.control SELECT * FROM j]
+tests/test_fast.py::test_R3_writers[TRUNCATE job, public."control"]
+tests/test_fast.py::test_R3_writers[ALTER TABLE control DROP COLUMN stopped]
+tests/test_fast.py::test_R3_writers[UPDATE other.job SET attempts=1]
+tests/test_fast.py::test_R3_inventory
+tests/test_integration.py::test_R3_revision_three_upgrade
+tests/test_integration.py::test_R3_read_observation[120-health]
+tests/test_integration.py::test_R3_read_observation[120-control]
+tests/test_integration.py::test_R3_read_observation[28800-health]
+tests/test_integration.py::test_R3_read_observation[28800-control]
+tests/test_integration.py::test_R3_deadline_edges[-1]
+tests/test_integration.py::test_R3_deadline_edges[0]
+tests/test_integration.py::test_R3_deadline_edges[1]
+tests/test_integration.py::test_R3_failed_read_expiry
+tests/test_integration.py::test_R3_session_query
+tests/test_integration.py::test_R3_causal_history[stop]
+tests/test_integration.py::test_R3_causal_history[selection]
+tests/test_integration.py::test_R3_causal_history[rewind]
+tests/test_integration.py::test_R3_transition_sequences
+tests/test_integration.py::test_R3_worker_intervals[before]
+tests/test_integration.py::test_R3_worker_intervals[gap]
+tests/test_integration.py::test_R3_worker_intervals[failure]
+tests/test_integration.py::test_R3_worker_intervals[restart]
+tests/test_integration.py::test_R3_worker_intervals[legacy_gap]
+tests/test_integration.py::test_R3_heartbeat_states
+tests/test_integration.py::test_R3_overlapping_control
+tests/test_integration.py::test_R3_denied_navigation
+tests/test_fast.py::test_R3_sql_scope
+tests/test_integration.py::test_R3_control_recheck_failure
+tests/test_fast.py::test_R3_layers[shared-from uuid import UUID-from uuid import uuid4 as generate]
+tests/test_browser.py::test_R4_dashboard
+tests/test_browser.py::test_R4_incomplete_dashboard
+tests/test_fast.py::test_R4_layers[ami.workflows.read-from ami.modules.policy.public import Reader\nreader.state()-db.execute('SELECT * FROM control')]
+tests/test_fast.py::test_R4_layers[ami.modules.policy.presentation-from .public import Reader-import psycopg as driver]
+tests/test_fast.py::test_R4_layers[ami.modules.policy.presentation-reader.state()-cursor.execute('SELECT generation FROM control')]
+tests/test_fast.py::test_R4_layers[ami.modules.policy.domain-value.astimezone(zone)-value.astimezone()]
+tests/test_fast.py::test_R4_layers[ami.modules.policy.domain-convert=value.astimezone\nconvert(tz=zone)-convert=value.astimezone\nconvert(None)]
+tests/test_fast.py::test_R4_sql_context
+tests/test_fast.py::test_R4_fixture_membership[duplicate]
+tests/test_fast.py::test_R4_fixture_membership[unexpected]
+tests/test_fast.py::test_R4_fixture_membership[substitute]
+tests/test_fast.py::test_R4_fixture_membership[wrong kind]
+tests/test_integration.py::test_R4_observation_time
+tests/test_integration.py::test_R4_revision_four_upgrade
+tests/test_integration.py::test_R4_stopped_copy[bootstrap]
+tests/test_integration.py::test_R4_stopped_copy[book]
+tests/test_integration.py::test_R4_stopped_copy[holding]
+tests/test_integration.py::test_R4_stopped_copy[attempts]
+tests/test_integration.py::test_R4_retry_intervals
+tests/test_integration.py::test_R5_diagnostic_counter
+tests/test_integration.py::test_R5_final_sample
+tests/test_integration.py::test_R5_preview_wait
+tests/test_browser.py::test_R5_independent_feedback
+tests/test_browser.py::test_R5_holdings
+tests/test_browser.py::test_R5_preview_elapsed
+tests/test_integration.py::test_R6_pending_lease

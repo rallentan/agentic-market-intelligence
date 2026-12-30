@@ -1,6 +1,8 @@
 # 11 · Database and data structures
 
-**AMI** · Design draft 0.2 · 22 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [Kraken](10%20-%20Kraken%20Integration.md) · [Next · Dashboard](12%20-%20Dashboard%20and%20User%20Experience.md)
+**I01 · Revision 3 baseline · 26 December 2026.** [Migration 003](../../backend/migrations/003_consistency.sql) retains the legacy generation boundary. Portfolio supplies a book key check, identity revokes transient sessions and operations owns the evidence view, single consumption index and worker history metadata. Reconcile every session event in sequence and match commands to consecutive receipt generations. Allow unused audit sequence numbers. Carry a direct revision 1 pulse forward as a baseline. Count later restart and gap entries with the pulse in the same transaction.
+
+**AMI** · Design draft 0.6 · 29 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [Kraken](10%20-%20Kraken%20Integration.md) · [Next · Dashboard](12%20-%20Dashboard%20and%20User%20Experience.md)
 
 PostgreSQL stores financial facts, decision evidence, policy versions and durable operational state for the FastAPI application and its workers. React clients receive authorized views through the application. They never write directly to tables. This is a proposed logical schema with illustrative constraints, not an applied migration.
 
@@ -114,7 +116,7 @@ Use [composite constraints](https://www.postgresql.org/docs/current/ddl-constrai
 | Reconcile execution | Post a new fill and fee once, update lots and reservation, advance ledger version and append audit and outbox records | Duplicate delivery posts nothing twice. Confirmed unused balances are released. Ambiguous amounts remain unavailable. |
 | Activate stop | Persist the deployment-wide stop and increment its generation in a short transaction independent of provider calls and the selected book | All older ready work is immediately ineligible. Reconcile outstanding attempts before releasing disputed funds. |
 
-Use a common lock order for transactions touching the same objects. Acquire the book control row first, then parent and request rows, then funding rows in asset order. Never hold these locks while waiting for model calls, owner input or network responses.
+Within one book, acquire the relevant financial locks in a common order. Start with book control, then parent and request rows, then funding rows in asset order. The deployment stop must remain independent of book locks, including indirect waits through a session or foreign key. For operations spanning scopes, apply [design 28, section 3](28%20-%20Concurrency%20and%20Consistency%20Strategy.md#3-protect-progress-as-well-as-correctness). Never hold these locks while waiting for model calls, owner input or network responses.
 
 ### Ordering stop and transmission
 
@@ -134,6 +136,38 @@ Index evidence by instrument, usable time and revision. Index decisions by book 
 Retain permanent decision records and permitted summaries. Do not save raw webpages, credentials or unrestricted prompt dumps. Restrict short-lived vendor material according to [09](09%20-%20Market%20Data%20and%20Research.md). Audit deletion of expiring content while retaining permitted references and any resulting reproduction limitation.
 
 Version migrations. Before a destructive schema change, restore a backup into an isolated database and compare balances, lots, restrictions, open requests and unresolved attempts. Start a restored instance with workers and dispatch disabled. Recheck the account and current stop status before resuming. Never replay historical outbound actions during a restore.
+
+### I01 migration 002 · 24 December 2026
+
+The fixture accepts plain nonnegative USD decimal strings with up to 12 integer digits and two fractional digits. Unit counts must be positive with up to eight fractional digits. PostgreSQL checks the unrounded scale and bounds. Use the exact source terms for replay and restoration, then round only the display projection. These are fixture limits. A later instrument specification needs its own precision decision.
+
+Migration 002 maps session timing to identity, preview issuance to policy, receipt history, audit correlation and restart evidence to operations, and opening IDs and decimal constraints to portfolio. Capture existing book and snapshot IDs in the restricted opening manifest. Compare them with the original records and check every source field against the fixture. Recovery must verify control history and the job, heartbeat and worker audit together. A consistent copy still needs an independent latest-control comparison. Apply changes in one transaction and keep the original offline installation until the isolated upgrade has been verified.
+
+### Verification required after Review 02
+
+[Review 02](../reviews/01%20-%20Application%20Foundation%20Review%202.md) found that migration 002 alone does not establish the following guarantees. For post-migration commands compare the recorded context with the latest applicable event for that session at the command's position in the audit sequence. A prior visit to the same book cannot justify an obsolete version. Reject evidence that two releases consumed one preview. Preserve receipt replay, gaps left by aborted transactions and the documented limits of legacy records.
+
+A restore must also check the owner record, reconcile worker restarts with recorded boundaries and reject reversed gap intervals. Rehearse sign-in on a separate isolated copy after read-only verification. Never invent pre-migration records to meet a later constraint. See [design 28](28%20-%20Concurrency%20and%20Consistency%20Strategy.md) for failure handling.
+
+### I01 history verification
+
+[Review 03](../reviews/01%20-%20Application%20Foundation%20Review%201.md) exposed two histories that passed separate checks even though their events could not have occurred together. Apply the following rules in the [I01 repair plan](../iterations/01%20-%20Application%20Foundation.md#focused-repair-after-review-03). [Revision 004](../../backend/migrations/004_history.sql) replaces the shared view in place and invalidates pending sessions and reviews. The view also rejects a later release in a session with a recorded clock reversal. A reversal alone does not invalidate a Stop. Keep migrations 001–003 unchanged.
+
+**Control history.** Operations owns the shared verification view and schema marker. Policy defines the release rules. Use the same result for startup, status, preview, commands, replay, worker admission and recovery.
+
+**Required after [Review 04](../reviews/01%20-%20Application%20Foundation%20Review%204.md).** Require exactly one bootstrap event for the deployment with the expected actor and reference. Its audit sequence must precede every dependent event, including sign-in and worker verification. Gaps and equal UTC timestamps are valid. Verify this order in the shared control check without reading the book catalog.
+
+1. Establish the immediately preceding stopped generation by receipt generation and audit sequence. For each release with modern evidence, check that the issuing session was open and that the applicable book and context version could already exist when the preview was issued. Retain the latest-context and single-consumption checks above.
+2. Require issuance at or after the greatest earlier recorded event time in the issuing session, including the activation when it belongs to that session. Require `issued ≤ release time < expiry` and the [original lifetime bounds](28%20-%20Concurrency%20and%20Consistency%20Strategy.md#4-time-order-and-evidence). Equal timestamps are valid when sequence order permits. This lower bound applies to release. A valid session can still activate Stop during a clock reversal.
+3. Compare generations across sessions using sequence order. Wall time alone cannot order different sessions. A consumed preview has no separate durable issuance sequence. State that limit and honor the legacy generation boundary. Never infer missing issuance events. Contradictory control history yields unknown status, withheld dependent work and a failed restore.
+
+**Worker history.** Operations checks job, pulse and audit agreement against the recorded activity intervals. For each boundary the interval starts at `observed` and ends at the next boundary’s `previous_seen`, or at the last pulse’s `last_seen` for the final interval. Both endpoints count. Reject an inverted interval, an outcome before the first observation on a fresh install, or a recorded success or failure between intervals. For an inherited prefix use only the preserved baseline and known gaps. A gap excludes its interior and permits its recorded endpoints. These checks establish possible activity without requiring a log of every tick. Inconsistent worker evidence fails recovery and leaves direct Stop independent of worker health.
+
+**I01 opening job · owner revision after Review 05.** Enforce the 30-second failure lease across restarts. Allow retry at equality. Check the singleton job, heartbeat, recorded outcomes, lease, completion and matching worker audit. A success after a failure must respect that lease. Never reclaim completed work. Keep basic evidence of activity, including a positive counter after work begins. The historical number of retries is diagnostic. Do not reconstruct it or calculate capacity across intervals. This exception applies only to synthetic opening verification. Financial attempts, reservations, transaction receipts, audit and reconciliation require authoritative evidence.
+
+**Book identity and completeness.** During isolated recovery, match every modern book reference in session audit evidence to a retained opening identity for this deployment. Cross-check those identities against the actual fixture books and snapshots. Respect documented legacy omissions. Keep this join out of Stop and online control verification.
+
+On each read of a known fixture revision, Portfolio checks the returned instrument identities against that revision’s existing fixture definition before publishing verified totals. A count alone misses substitutions. Missing, duplicate or unexpected lines make the affected totals unavailable with a reason. Preserve reliable facts, including cash and known quantities. Distinguish a missing mark from an absent holding. A cash-only revision legitimately has no lines. This read check never schedules another opening job or delays Stop.
 
 ## Acceptance fixtures
 

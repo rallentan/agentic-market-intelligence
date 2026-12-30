@@ -1,0 +1,393 @@
+{
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/context",
+      "status": 401,
+      "expected": {
+        "detail": "Sign in again"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/session",
+      "body": {
+        "password": "$synthetic"
+      },
+      "status": 200,
+      "expected": {
+        "book_id": "$a",
+        "version": 1,
+        "mode": "paper",
+        "books": [
+          {
+            "id": "$a",
+            "label": "Paper A"
+          },
+          {
+            "id": "$b",
+            "label": "Paper B"
+          }
+        ],
+        "csrf": "$csrf"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/context",
+      "status": 200,
+      "expected": {
+        "book_id": "$a",
+        "version": 1,
+        "mode": "paper",
+        "books": [
+          {
+            "id": "$a",
+            "label": "Paper A"
+          },
+          {
+            "id": "$b",
+            "label": "Paper B"
+          }
+        ],
+        "csrf": "$csrf"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portfolio",
+      "status": 200,
+      "expected": {
+        "snapshot_id": "$sa",
+        "book_id": "$a",
+        "version": 1,
+        "mode": "paper",
+        "source": "opening-v1",
+        "as_of": "2026-12-22T15:00:00Z",
+        "currency": "USD",
+        "cash": "3000.00",
+        "committed": "0.00",
+        "debt": "0.00",
+        "equity": "12000.00",
+        "invested": "9000.00",
+        "reason": null,
+        "lines": [
+          {
+            "instrument": "fixture:protected-share",
+            "name": "Example Semiconductor",
+            "kind": "stock",
+            "units": "10",
+            "mark": "300.00",
+            "value": "3000.00"
+          },
+          {
+            "instrument": "fixture:tech-fund",
+            "name": "Example Technology Fund",
+            "kind": "etf",
+            "units": "20",
+            "mark": "150.00",
+            "value": "3000.00"
+          },
+          {
+            "instrument": "fixture:large-coin",
+            "name": "Example Coin",
+            "kind": "crypto",
+            "units": "60",
+            "mark": "50.00",
+            "value": "3000.00"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portfolio?book_id=$a&snapshot_id=$sa",
+      "status": 200,
+      "expected": {
+        "snapshot_id": "$sa",
+        "book_id": "$a",
+        "version": 1,
+        "mode": "paper",
+        "source": "opening-v1",
+        "as_of": "2026-12-22T15:00:00Z",
+        "currency": "USD",
+        "cash": "3000.00",
+        "committed": "0.00",
+        "debt": "0.00",
+        "equity": "12000.00",
+        "invested": "9000.00",
+        "reason": null,
+        "lines": [
+          {
+            "instrument": "fixture:protected-share",
+            "name": "Example Semiconductor",
+            "kind": "stock",
+            "units": "10",
+            "mark": "300.00",
+            "value": "3000.00"
+          },
+          {
+            "instrument": "fixture:tech-fund",
+            "name": "Example Technology Fund",
+            "kind": "etf",
+            "units": "20",
+            "mark": "150.00",
+            "value": "3000.00"
+          },
+          {
+            "instrument": "fixture:large-coin",
+            "name": "Example Coin",
+            "kind": "crypto",
+            "units": "60",
+            "mark": "50.00",
+            "value": "3000.00"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200,
+      "expected": {
+        "now": "2026-12-22T15:00:00Z",
+        "pulse": null,
+        "worker": "Waiting"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/control",
+      "status": 200,
+      "expected": {
+        "deployment": "$deployment",
+        "generation": 0,
+        "stopped": false,
+        "verified_at": "2026-12-22T15:00:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/control/stop",
+      "body": {
+        "command_id": "11111111-1111-4111-8111-111111111111"
+      },
+      "status": 200,
+      "expected": {
+        "receipt": {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "operation": "stop",
+          "preview_id": null,
+          "deployment": "$deployment",
+          "generation": 1
+        },
+        "current": {
+          "deployment": "$deployment",
+          "generation": 1,
+          "stopped": true,
+          "verified_at": "2026-12-22T15:00:00Z"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/control/release-preview",
+      "body": {
+        "ignored": true
+      },
+      "status": 422,
+      "expected": {
+        "detail": "Invalid request"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/control/release-preview",
+      "status": 200,
+      "expected": {
+        "deployment": "$deployment",
+        "generation": 1,
+        "stopped": true,
+        "verified_at": "2026-12-22T15:00:00Z",
+        "book_id": "$a",
+        "version": 1,
+        "preview_id": "$preview",
+        "expires": "2026-12-22T15:02:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/control/release",
+      "body": {
+        "command_id": "22222222-2222-4222-8222-222222222222",
+        "confirm": "release",
+        "preview_id": "$preview"
+      },
+      "status": 200,
+      "expected": {
+        "receipt": {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "operation": "release",
+          "preview_id": "$preview",
+          "deployment": "$deployment",
+          "generation": 2
+        },
+        "current": {
+          "deployment": "$deployment",
+          "generation": 2,
+          "stopped": false,
+          "verified_at": "2026-12-22T15:00:00Z"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/control/stop",
+      "body": {
+        "command_id": "11111111-1111-4111-8111-111111111111"
+      },
+      "status": 200,
+      "expected": {
+        "receipt": {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "operation": "stop",
+          "preview_id": null,
+          "deployment": "$deployment",
+          "generation": 1
+        },
+        "current": {
+          "deployment": "$deployment",
+          "generation": 2,
+          "stopped": false,
+          "verified_at": "2026-12-22T15:00:00Z"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/context/book",
+      "body": {
+        "book_id": "$b",
+        "version": 1
+      },
+      "status": 200,
+      "expected": {
+        "book_id": "$b",
+        "version": 2,
+        "mode": "paper",
+        "books": [
+          {
+            "id": "$a",
+            "label": "Paper A"
+          },
+          {
+            "id": "$b",
+            "label": "Paper B"
+          }
+        ],
+        "csrf": "$csrf"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/context/book",
+      "body": {
+        "book_id": "$b",
+        "version": 1
+      },
+      "status": 409,
+      "expected": {
+        "detail": "Book context changed"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portfolio?snapshot_id=$sa",
+      "status": 409,
+      "expected": {
+        "detail": "Wrong snapshot"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portfolio",
+      "status": 200,
+      "expected": {
+        "snapshot_id": "$sb",
+        "book_id": "$b",
+        "version": 2,
+        "mode": "paper",
+        "source": "cash-v1",
+        "as_of": "2026-12-22T15:00:00Z",
+        "currency": "USD",
+        "cash": "500.00",
+        "committed": "0.00",
+        "debt": "0.00",
+        "equity": "500.00",
+        "invested": "0.00",
+        "reason": null,
+        "lines": []
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200,
+      "expected": {
+        "now": "2026-12-22T15:00:00Z",
+        "pulse": {
+          "singleton": true,
+          "started": "2026-12-22T15:00:00Z",
+          "last_seen": "2026-12-22T15:00:00Z",
+          "last_success": "2026-12-22T15:00:00Z",
+          "failed_at": null,
+          "gap_start": null,
+          "gap_end": null
+        },
+        "worker": "Current"
+      },
+      "tick": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/session",
+      "status": 200,
+      "expected": {
+        "revoked": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 401,
+      "expected": {
+        "detail": "Sign in again"
+      }
+    }
+  ],
+  "missing": {
+    "snapshot_id": "$su",
+    "book_id": "$u",
+    "version": 3,
+    "mode": "paper",
+    "source": "missing-v1",
+    "as_of": "2026-12-22T15:00:00Z",
+    "currency": "USD",
+    "cash": "3000.00",
+    "committed": "0.00",
+    "debt": "0.00",
+    "equity": null,
+    "invested": null,
+    "reason": "A holding has no verified mark.",
+    "lines": [
+      {
+        "instrument": "fixture:protected-share",
+        "name": "Example Semiconductor",
+        "kind": "stock",
+        "units": "10",
+        "mark": null,
+        "value": null
+      }
+    ]
+  }
+}

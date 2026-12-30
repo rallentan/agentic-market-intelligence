@@ -1,8 +1,8 @@
 # AMI · Requirements traceability
 
-**Planning draft 0.2 · 23 December 2026** · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Requirements](../design/01%20-%20Software%20Requirements%20Specification.md) · [Acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md) · [Standards](00%20-%20Development%20Standards.md)
+**Planning draft 0.6 · 29 December 2026** · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Requirements](../design/01%20-%20Software%20Requirements%20Specification.md) · [Acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md) · [Standards](00%20-%20Development%20Standards.md)
 
-**Baseline.** All 36 requirements have planned work. All implementation cases are unrun. This register links design to evidence. Track results by scope. I01 and I02 supply partial evidence for several later requirements. A passing early test cannot close the entire requirement.
+**Baseline.** All 36 requirements have planned work. The [first review](../reviews/01%20-%20Application%20Foundation%20Review.md) led to [remediation](../reviews/01%20-%20Application%20Foundation%20Remediation.md). [Review 02](../reviews/01%20-%20Application%20Foundation%20Review%202.md#i01-acceptance-cases) failed four of nine I01 cases despite the passing automated suite. [Review 03](../reviews/01%20-%20Application%20Foundation%20Review%201.md) also failed T02, T05, T06 and T08. [Review 04](../reviews/01%20-%20Application%20Foundation%20Review%204.md) failed T03, T06, T07 and T08. [M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) conditionally closes M0 for sequencing. Broader acceptance cases remain open. This register links design to evidence. Track results by scope. I01 and I02 supply partial evidence for several later requirements. A passing early test cannot close the entire requirement.
 
 ## 1. Reading the matrix
 
@@ -15,8 +15,8 @@
 
 | ID | Primary | Related | Design | Minimum observable evidence | Result |
 | --- | --- | --- | --- | --- | --- |
-| PF-01 | I03 | I01, I02, I05 | 06, 10, 11 | Reconcile the opening account, prior activity, debt and existing holds. Explain $11,500 net equity versus $2,800 available in the debt fixture. | Unrun |
-| PF-02 | I02 | I01, I04, I23 | 09, 10, 15 | Keep Kraken exclusive. Verify research, visibility, eligibility and routing separately. An unverified share route cannot use a token substitute. | Unrun |
+| PF-01 | I03 | I01, I02, I05 | 06, 10, 11 | Reconcile the opening account, prior activity, debt and existing holds. Explain $11,500 net equity versus $2,800 available in the debt fixture. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| PF-02 | I02 | I01, I04, I23 | 09, 10, 15 | Keep Kraken exclusive. Verify research, visibility, eligibility and routing separately. An unverified share route cannot use a token substitute. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 | PF-03 | I04 | I02, I07 | 09, 10 | A stock, ETF and crypto holding appear. Discovery adds an eligible identity and keeps a restricted look-alike separate. | Unrun |
 | PF-04 | I11 | I09, I13, I15 | 04, 05, 08 | Reject scheduled dollar-cost averaging. A scheduled review may end without a purchase. Check product permissions independently. | Unrun |
 | PF-05 | I13 | I03, I12 | 06, 08 | Gains stay in the portfolio. Full cash is allowed without a compulsory reserve, recurring deposit or forced reinvestment. | Unrun |
@@ -34,7 +34,7 @@
 | MD-05 | I14 | I03, I18, I19 | 06, 07 | Compare holding with closing a profitable hedge. Include costs and show any increase in portfolio stress loss. | Unrun |
 | MD-06 | I09 | I06, I07, I08 | 03, 04, 05 | Prove independent first views from three providers. Preserve dissent and abstain if required clarification fails. | Unrun |
 | MD-07 | I16 | I09, I11, I19 | 05, 16 | Repeated outcomes count once. A confirmed influence change applies only to future reviews. No competing portfolios. | Unrun |
-| MD-08 | I17 | I01, I02, I12, I13 | 11, 17, 18 | Two experiments share an opening reference. Losing one allocation changes only that run. Count actual service charges once. | Unrun |
+| MD-08 | I17 | I01, I02, I12, I13 | 11, 17, 18 | Two experiments share an opening reference. Losing one allocation changes only that run. Count actual service charges once. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 
 ## 4. Authority and protection
 
@@ -43,7 +43,7 @@
 | AU-01 | I11 | I12, I13 | 06, 08 | A routine $1 core sale awaits owner confirmation. | Unrun |
 | AU-02 | I11 | I03, I12, I13 | 06, 08 | At $12,000 test $119.99, $120 and $120.01. Recheck $120 against $11,900 before sending. | Unrun |
 | AU-03 | I12 | I11, I13 | 08, 11 | Six $100 slices retain the $600 parent. Two unrelated $75 intents retain independent thresholds and compete for actual funds. | Unrun |
-| AU-04 | I11 | I01, I02, I10, I15 | 08, 12–15 | Only authenticated dashboard confirmation of current terms is effective. Reject chat consent, Discord replies, stale previews and protected reductions. | Unrun |
+| AU-04 | I11 | I01, I02, I10, I15 | 08, 12–15 | Only authenticated dashboard confirmation of current terms is effective. Reject chat consent, Discord replies, stale previews and protected reductions. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 | AU-05 | I15 | I11, I12 | 05, 08 | An unanswered ordinary sale expires. Reassess at the next cycle. Retain commitments for working orders. | Unrun |
 | AU-06 | I11 | I09, I14 | 05, 08 | Show all liquidation legs and protection conflicts. Recommendation supplies no blanket authority. | Unrun |
 | AU-07 | I14 | I11, I12, I23 | 07, 08 | P7 never bypasses approval. Only an explicitly eligible protective action under a separate emergency fixture may qualify. | Unrun |
@@ -56,21 +56,21 @@
 | RK-02 | I11 | I05, I14 | 07, 08 | Lower the limit to 10% while down 12%. Suspend new risk and request intervention before another dispatch. | Unrun |
 | RK-03 | I14 | I05, I17 | 07 | Exclude a negative outlook, a stale forecast and duplicate families. Verify independent agreement separately from authority. | Unrun |
 | RK-04 | I05 | I11, I12 | 07, 08 | A peak ages out of the window. Clear only the drawdown block. Leave a manual stop active and expired work ineligible. | Unrun |
-| RK-05 | I12 | I01, I02, I11, I20, I21 | 08, 11, 15, 20 | Prove both stop orderings at the sender. Recover uncertain attempts and prevent stale authority after restart or migration. | Unrun |
+| RK-05 | I12 | I01, I02, I11, I20, I21 | 08, 11, 15, 20 | Prove both stop orderings at the sender. Recover uncertain attempts and prevent stale authority after restart or migration. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 | RK-06 | I15 | I05, I14 | 07, 14 | Log all crossed position and portfolio bands. Group the jump to 2.10×, then alert at 3× and independently near liquidation. | Unrun |
 
 ## 6. Owner experience and operations
 
 | ID | Primary | Related | Design | Minimum observable evidence | Result |
 | --- | --- | --- | --- | --- | --- |
-| UX-01 | I18 | I01, I02, I03, I05, I07, I09, I11, I16 | 12, 19 | Traverse all seven modules by keyboard, inspect dissent and outcomes, and reach the stop inside a dialog. | Unrun |
-| UX-02 | I11 | I01, I10 | 08, 12, 13 | Clarify an ambiguous protection. A context switch invalidates the preview. Confirm exact revised terms separately. | Unrun |
-| UX-03 | I12 | I01, I02, I07, I09, I16, I18, I21 | 09, 11, 16, 19 | Recover permitted evidence, calculations, original decision, revisions and final effects after a source disappears. | Unrun |
-| OP-01 | I20 | I01, I02, I21 | 02, 15, 20 | Restrict Windows access to the PC, record downtime, use hosted models and prove a single active cloud installation. | Unrun |
-| OP-02 | I15 | I01, I02, I18, I20 | 11, 20 | Verify Central time on both platforms, including 23 and 25 hourly slots and a single scheduled core review per local date. | Unrun |
-| OP-03 | I06 | I01, I02, I04, I07, I15, I17, I19, I20 | 03, 18 | Reserve across books before paid work. Race two $10 requests for $16. Keep controls available at exhaustion. Recheck each added cost source. | Unrun |
+| UX-01 | I18 | I01, I02, I03, I05, I07, I09, I11, I16 | 12, 19 | Traverse all seven modules by keyboard, inspect dissent and outcomes, and reach the stop inside a dialog. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| UX-02 | I11 | I01, I10 | 08, 12, 13 | Clarify an ambiguous protection. A context switch invalidates the preview. Confirm exact revised terms separately. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| UX-03 | I12 | I01, I02, I07, I09, I16, I18, I21 | 09, 11, 16, 19 | Recover permitted evidence, calculations, original decision, revisions and final effects after a source disappears. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| OP-01 | I20 | I01, I02, I21 | 02, 15, 20 | Restrict Windows access to the PC, record downtime, use hosted models and prove a single active cloud installation. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| OP-02 | I15 | I01, I02, I18, I20 | 11, 20 | Verify Central time on both platforms, including 23 and 25 hourly slots and a single scheduled core review per local date. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| OP-03 | I06 | I01, I02, I04, I07, I15, I17, I19, I20 | 03, 18 | Reserve across books before paid work. Race two $10 requests for $16. Keep controls available at exhaustion. Recheck each added cost source. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 | OP-04 | I22 | I16, I17, I19, I21, I23 | 16, 17, 21 | Compare against three benchmarks and unchanged holdings. Missing prospective evidence or failed controls keep live activation disabled. | Unrun |
-| OP-05 | I15 | I01, I12, I20, I21 | 14, 20 | Expire a rate-limited review, recover a stop notice and retry delivery without repeating a financial command. | Unrun |
+| OP-05 | I15 | I01, I12, I20, I21 | 14, 20 | Expire a rate-limited review, recover a stop notice and retry delivery without repeating a financial command. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 
 ## 7. First two iterations and open decisions
 
@@ -80,6 +80,87 @@ Record results using the full local case ID, such as I02-T05, alongside each app
 | --- | --- | --- |
 | [I01 tests](01%20-%20Application%20Foundation.md) | Local access, session boundaries, decimal fixture, book isolation, durable stop, failure states, clock and restore | The stop race requires an actual simulated sender in I12. Continuous coverage requires the cloud rehearsal. |
 | [I02 tests](02%20-%20Kraken%20Integration.md) | Identity, permission checks, account intake, holds, cursor recovery, duplicate prevention and statement exceptions | Valuation comes in I03. Instrument discovery expands in I04. Broker permissions require dated account evidence. |
+
+### I01 local evidence
+
+**Historical decision · [Review 06](../reviews/01%20-%20Application%20Foundation%20Review%206.md) · FAIL on Remediation 05.** R6-01 affected T08 (OP-01, UX-03, RK-05) and ARCH6. Carry forward the remaining local conclusions within their reviewed scope. Four advisories remain deferred.
+
+**[Regression verification 06](../reviews/01%20-%20Application%20Foundation%20Regression%20Verification%206.md) · PASS.** R6-01 resolved for T08 and ARCH6. Owner evidence is partial for shutdown, isolation and recovery. See [M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) and [backlog](../Backlog.md) B01–B06. I02-T10 remains blocked.
+
+**[Remediation 06](../reviews/01%20-%20Application%20Foundation%20Remediation%206.md) · 30 December · independently verified.** `test_R6_pending_lease` reproduced the obsolete failure and lease. Direct and cold verification now reject the contradiction. The valid path retains the +29 lease, renews at +30, waits at +31 and completes once at +60. Stop remains independent. One `.\scripts\Check.ps1 -Suite All` run passed all 176 mandatory cases in 431.63 s (441.60 s wall time). Fast 54, Integration 108 and Chrome 14. Exit 0, zero missing, failed or skipped cases. PostgreSQL shutdown and temporary cleanup passed.
+
+**[Remediation 05](../reviews/01%20-%20Application%20Foundation%20Remediation%205.md) · 29 December · candidate 0.9.** One `.\scripts\Check.ps1 -Suite All` run passed all 175 mandatory cases in 377.75 s (385.58 s wall time). Fast 54, Integration 107 and Chrome 14. Exit 0, zero missing, skipped or failed cases. Shutdown and temporary cleanup passed. Review 06 subsequently failed this build. The [handoff record](../reviews/01%20-%20Application%20Foundation%20Remediation%205.md#3-implementation-baseline-and-source-fingerprint) identifies all inputs.
+
+| Review 05 finding | Requirement or decision | Candidate evidence |
+| --- | --- | --- |
+| R5-01 | T06–07, ARCH6–7 · corrected | R5_independent_feedback, R4_dashboard, R3_reverse_delivery |
+| R5-02 | T08, ARCH6 · approved scope revision | R4_retry_intervals, R4_stopped_copy[attempts], R5_diagnostic_counter and R3_worker_intervals. Keep operational checks. Retire synthetic retry arithmetic. |
+| R5-03 | T06–07, ARCH6 · corrected | R5_final_sample, R5_preview_wait, R5_preview_elapsed, R2_01 and R4_observation_time |
+| R5-04 | T03, ARCH7 · corrected | R5_holdings, R4_incomplete_dashboard and R4_fixture_membership |
+| R5-05 | T07, ARCH6–7 · corrected | M8_ARCH6_disconnect_after_control_update |
+| R5-06, R5-07 | ARCH2–3 · advisory, deferred | R4_layers and R4_sql_context retain bounded forms. See design 27 for manual checks. |
+| Other retained scope | T01–02, T04–05, T09 and ARCH1, ARCH4–5 | [Local results and owner limits](../reviews/01%20-%20Application%20Foundation%20Remediation%205.md#11-verification-results) |
+
+**Historical independent decision · [Review 05](../reviews/01%20-%20Application%20Foundation%20Review%205.md) · FAIL against 0.8.** The 169-case candidate left T03, T06, T07 and T08 open. [Specification 0.9](01%20-%20Application%20Foundation.md#required-extensions-after-review-05) revises only the diagnostic retry proof in R4-05 and R5-02. It retains the operational tests, other functional guarantees and bounded architecture examples.
+
+**Historical independent decision · 28 December · [Review 04](../reviews/01%20-%20Application%20Foundation%20Review%204.md#3-requirements-and-acceptance-matrix) · FAIL.** The reviewed candidate passed its 152 automated cases. The additional independent observations below govern acceptance. All [specification 0.8 branches](01%20-%20Application%20Foundation.md#required-extensions-after-review-04) were submitted to Review 05. The Chrome-only baseline preserved 150 cases.
+
+**Remediation 04 · implementation evidence.** The [candidate and execution record](../reviews/01%20-%20Application%20Foundation%20Remediation%204.md) links the seven rows to their regression cases and verification limits. The 169-case inventory adds R4_dashboard for T06, R4_stopped_copy and R4_revision_four_upgrade for T06/T08, R4_observation_time for T07, R4_fixture_membership and R4_incomplete_dashboard for T03, R4_retry_intervals for T08 and R4_layers and R4_sql_context for ARCH1–3. T01–T09 and ARCH1–7 retain prior coverage. On 28–29 December Codex ran Setup, Fast (54 passed), Integration (104 passed), Browser (11 passed) and three consecutive All runs (169 passed each) on the same 51-file candidate. No failed, skipped or missing mandatory cases. This is implementation evidence. Review 05 subsequently failed. Physical checks and the owner's external comparison remain open. The table below records the earlier independent decision.
+
+| I01 scope | Review 04 outcome | Finding and next evidence |
+| --- | --- | --- |
+| T03 · PF-01, UX-01, OP-02 | Failed | R4-04 · Incomplete holdings after a successful opening check |
+| T06 · RK-05, AU-04, UX-03 | Failed | R4-01 and R4-02 · Same-page status convergence and bootstrap ordering |
+| T07 · OP-01, OP-02, RK-05 | Failed | R4-03 · Two clients across clock reversal and catch-up |
+| T08 · OP-01, UX-03, RK-05 | Failed | R4-02 and R4-05 · Bootstrap, retained book identities and feasible retry counts |
+| T01, T02, T04, T05, T09 | Passed in reviewed scope | Retain all five. Physical checks remain open. T09 does not certify static coverage. |
+| ARCH1–3, ARCH6–7 | ARCH6 failed. Others partial. | R4-06 and R4-07 · Paired architecture examples. R4-01 through R4-05 · Recovery, timing, observable state and effect checks. |
+| ARCH4–5 | Passed in reviewed scope | Keep v1 compatibility and assembled fixture exclusions. |
+
+### Prior I01 evidence
+
+The [earlier automated results](../reviews/01%20-%20Application%20Foundation%20Remediation.md#6-verification-record), [Review 02](../reviews/01%20-%20Application%20Foundation%20Review%202.md#i01-acceptance-cases) and [Review 03](../reviews/01%20-%20Application%20Foundation%20Review%201.md) refer to their respective builds. Review 03 is filed as “Review 1”.
+
+**Remediation 03 · 27 December · Automated results before Review 04.** Codex ran all 152 mandatory cases on the [identified candidate](../reviews/01%20-%20Application%20Foundation%20Remediation%203.md#2-build-and-baseline) using isolated Windows installations, browser profiles and synthetic data. The [execution record](../reviews/01%20-%20Application%20Foundation%20Remediation%203.md#9-verification-record) covers the three suites and three consecutive All runs. The independent results below remain historical. The owner walkthrough, physical console and second-machine checks and independent recovery comparison remain open.
+
+| Local case | Result on the Remediation 03 candidate | Historical test name fragments |
+| --- | --- | --- |
+| I01-T01 | Passed locally · Loopback HTTPS sign-in, request boundaries and the additional session query | I01_T01_T09, L1_chrome_launcher_and_tls, R3_session_query |
+| I01-T02 | Passed locally · Expiry and revocation persisted after waits, rejection, statement failure and rewind | I01_T02, R2_01, R3_read_observation, R3_failed_read_expiry, R3_control_recheck_failure, R3_denied_navigation |
+| I01-T03 | Passed locally · A stayed at $12,000 with $3,000 cash. A missing mark remained unavailable. | I01_T03_T04, M1_exact_source_and_database, M9_ARCH4_v1 |
+| I01-T04 | Passed locally · B remained $500 across stale responses. Mismatched scopes were refused. | I01_T03_T04, R2_02_stale_selection, I01_T01_T04_T05_T06_T09 |
+| I01-T05 | Passed locally · Keyboard Stop acknowledged and persisted with catalog blocked during first render, reload and reconnect in both browsers. Worker health remained independent. | R3_catalog_outage, R3_initial_service_failure, R2_02, R2_06, R2_07, R3_heartbeat_states |
+| I01-T06 | Passed locally · Replays stayed single-effect. Stale terms, superseded generations, expired reviews and late responses could not restore authority. | I01_T06, R2_05, R3_deadline_edges, R3_transition_sequences, R3_overlapping_control, R3_reverse_delivery |
+| I01-T07 | Passed locally · Worker and Central time boundaries, failure precedence, disconnect and rollback retained their expected outcomes. | I01_T05_T07_worker, I01_T05_failed_worker_retries_one_job, I01_T07_rollback, R3_heartbeat_states, M8_ARCH6 |
+| I01-T08 | Passed locally · Cold restore and revisions 1, 2 and 3 to 004 preserved fixture evidence. Impossible control or worker histories failed verification. | I01_T08, ARCH3_legacy_upgrade, R2_04, R3_revision_three_upgrade, R3_causal_history, R3_worker_intervals |
+| I01-T09 | Passed locally · Assembled capabilities, owner map, runtime grants and paired architecture examples passed within [documented limits](../reviews/01%20-%20Application%20Foundation%20Remediation%203.md#6-regression-coverage-and-independence). | M8_ARCH3, M8_ARCH5, R3_layers, R3_writers, R3_sql_scope, R3_inventory |
+
+Names are searchable test fragments. Parameterized IDs can differ between builds. The following tables retain earlier automated and independent results.
+
+**Second remediation · 26 December.** The [implementation record](../reviews/01%20-%20Application%20Foundation%20Remediation%202.md) documents the additional cases below. Review 03 passed the 103 mandatory cases in one combined run and reported six findings beyond them. M2 limits architecture coverage and L1 affects worker guidance. See the [focused assessment](../reviews/01%20-%20Application%20Foundation%20Architecture%20Assessment.md).
+
+| Cases | Additional evidence in the required suite |
+| --- | --- |
+| T01, T02, T07 | R2-01 checks final sign-in, private read and command times across actual waits, rollback and reversal. R2-02 verifies both sign-out orders. |
+| T03, T04 | Preserve exact fixture and v1 cases. R2-02 checks a delayed selection against a newer context. R2-04 preserves the populated upgrade. |
+| T05 | R2-02 checks Stop during both book waits. R2-06 checks web-only operation. R2-07 checks exit and restart in both browsers. |
+| T06 | R2-01, R2-03 and R2-05 cover deadline enforcement, one consumption, replay and delayed presentation. |
+| T08 | R2-03 and R2-04 check ordered history, restored access, job chronology and concurrent first starts. |
+| T09 | R2-06 and R2-08 cover optional worker access and prohibited layer and ownership examples. |
+
+| Case | Supporting requirements | Automated evidence · 24 Dec | Review 02 · 26 Dec | Review 03 · 27 Dec |
+| --- | --- | --- | --- | --- |
+| I01-T01 | OP-01, AU-04 | Passed · HTTPS loopback listener and negative origin, host, sign-in and certificate cases. H4, M6, L1, L3. | Passed locally · second PC untested | Passed locally · second PC untested |
+| I01-T02 | AU-04, UX-02 | Passed · Rotated and revoked cookies, expiry, CSRF and reversed UTC denied stale authority. H1, H2, M7. | **Failed** · R2-01 | **Failed** · H1 session expiry |
+| I01-T03 | PF-01, UX-01, OP-02 | Passed · Exact A reimport, $12,000 total, $3,000 cash and null valuation on missing mark. M1, M2, M9. | Passed | Passed · fixture scope |
+| I01-T04 | MD-08, UX-03 | Passed · Delayed A did not replace B at $500. Cross-book keys and stale versions rejected. H1, M9. | Passed · R2-02 covers Stop contention under T05 | Passed · stale response rejected |
+| I01-T05 | RK-05, OP-03, OP-05 | Passed · Stop persisted without worker. Retry, restart and short and long boundaries retained evidence. H1, H3, L2. | **Failed** · R2-02, R2-06 | **Failed** · H2 Stop hidden on reload |
+| I01-T06 | RK-05, AU-04, UX-03 | Passed · Lost acknowledgement, idempotent replay, both race orders, preview invalidation and reachable Stop. H2, H3, M4, M5, M7, M8. | **Failed** · R2-01, R2-05 | **Failed** · H1 preview expiry |
+| I01-T07 | OP-01, OP-02, RK-05 | Passed · UTC and Central offsets distinct. Database disconnect and audit refusal rolled back. H2, M7, M8, L2. | Passed for specified faults · R2-01 covers a separate clock reversal | Passed for specified faults · L1 guidance open |
+| I01-T08 | OP-01, UX-03, RK-05 | Passed · Cold copy, legacy stage, control and exact fixture checks. Contradictions refused. H3, M2, M3, M6, L3. | **Failed** · R2-03, R2-04 | **Failed** · H3 and M1 impossible histories |
+| I01-T09 | PF-02, OP-03, OP-05 | Passed · Local target, route, job, role, secret, browser traffic and architecture checks. H4, M6, M7, M8. | Passed in observed scope | Passed in observed scope · M2 enforcement open |
+
+### Open decisions
 
 | Decision | First evidence | Before enabling dependent behavior |
 | --- | --- | --- |

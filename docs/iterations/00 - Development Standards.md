@@ -1,8 +1,8 @@
 # AMI · Development standards
 
-**Planning draft 0.3 · 23 December 2026** · [Plan](00%20-%20Iteration%20Plan.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [System architecture](../design/02%20-%20System%20Architecture.md) · [Security](../design/15%20-%20Security%20and%20Credential%20Management.md)
+**Development standards 0.8 · 30 December 2026** · [Plan](00%20-%20Iteration%20Plan.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [System architecture](../design/02%20-%20System%20Architecture.md) · [Security](../design/15%20-%20Security%20and%20Credential%20Management.md)
 
-These conventions guide implementation from I01. Proposed paths and commands describe deliverables to create. This document installs no tools, creates no accounts and enables no services.
+These conventions apply from I01. Use the [runbook](../../README.md) for installation and the [status record](../../STATUS.md) for the verified scope of the current build.
 
 ## 1. Start and finish a change
 
@@ -12,11 +12,24 @@ Before coding, complete the [architectural impact assessment](../design/27%20-%2
 
 1. Select an observable behavior and its acceptance case. Record which data and permissions it needs. Reproduce the initial failure or identify the missing capability.
 2. Implement the smallest coherent change across the necessary layers. Keep unrelated refactors separate. Use a controlled clock and deterministic input in the regression test.
-3. Run the relevant checks and the existing regression suite. For an external dependency, test the unavailable path even if a real check succeeds.
-4. Have a separate review examine observable behavior, failure handling, permissions, data effects and design consistency. Record the actual review method. If independent review has not occurred, leave it pending.
+3. Choose checks under the [verification contract](#6-verification-contract). For an external dependency, test the unavailable path even if a real check succeeds.
+4. Have an [independent reviewer](#independent-review-procedure) examine observable behavior, failure handling, permissions, data effects and design consistency. Record the actual review method. If independent review has not occurred, leave it pending.
 5. Demonstrate the result. Record known limits, update the [matrix](00%20-%20Requirements%20Traceability.md) and handoff, and identify the reviewed revision. Do not report a command as passed without its observed result.
 
 When a design discrepancy appears, record the conflicting sections, impact and chosen resolution. Resolve engineering details using the agreed architecture. Return owner choices about money, permissions, risk or activation to the owner. Leave the specific unresolved behavior disabled and continue independent work.
+
+### Proportional engineering
+
+Classify each responsibility by the consequence of failure. Apply the stronger rule when telemetry affects eligibility, authorization, safety or money. Keep one owner for each decision. Before adding state or checks, identify the failure, impact and maintenance cost. Prefer removing the cause or reusing an existing guarantee.
+
+| Responsibility | Assurance |
+| --- | --- |
+| Financial integrity | Strict evidence for balances, fees, fills, reservations and consequential attempts |
+| Safety and authority | Strict enforcement of permissions, Stop, expiry and confirmation |
+| Data integrity | Strict completeness, value and freshness checks within the declared scope |
+| Operational reliability | Explicit lease, outcome, shutdown and recovery guarantees |
+| Diagnostic telemetry | Best effort for details with no bearing on a decision, including historical I01 retry totals |
+| Development tooling | Bounded automated enforcement with [documented limits](../design/27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md#4-architecture-checks) and engineering review |
 
 ## 2. Repository and runtime
 
@@ -45,7 +58,7 @@ scripts/                     Repeatable setup, verification and local operation
 
 I01 creates the contributor instructions, status file and setup guide as part of implementation. Keep instructions short. Resolve paths from the repository root. The interview lives in `docs/`, the designs in `docs/design/` and the iteration specifications in `docs/iterations/`. Link the specifications instead of copying mutable policy numbers into multiple places. Use Git for versioned work. Check for an existing repository and working changes first. Scope a checkpoint to reviewed project changes and keep user edits intact. No automatic push, publication or deployment.
 
-**Proposed toolchain.** Use a supported Python release, FastAPI, typed validation, SQLAlchemy with a PostgreSQL driver and Alembic migrations. Use strict TypeScript, React and a production asset build served from the same application origin. Suggested verification tools are Ruff, a Python type checker, pytest, ESLint, the TypeScript compiler, component tests and Playwright. In I01, verify compatibility on Windows, record the selected versions and lock dependencies. Test the Unix candidate against the same contracts. No local language model is part of this stack.
+**I01 toolchain.** Use the locked Python and TypeScript dependencies. The implementation uses FastAPI, typed validation, psycopg and versioned SQL migrations. React assets are built and served from the same origin. Verification includes Ruff, mypy, pytest, Prettier, the TypeScript compiler and Playwright. Check Windows compatibility before updating the locks and test any later Unix candidate against the same contracts. No local language model is part of this stack.
 
 | Boundary | Owns | Must stay outside |
 | --- | --- | --- |
@@ -77,6 +90,8 @@ Apply the [architecture principles](../design/23%20-%20Software%20Architecture%2
 
 ## 4. Transactions and recovery
 
+For shared state, apply the [concurrency strategy](../design/28%20-%20Concurrency%20and%20Consistency%20Strategy.md). Record each affected invariant and its competing paths, decision point, lock order, failure outcome and regression case in the iteration impact assessment. Test progress while blockers remain paused and verify committed state after retries.
+
 Use versioned, reviewable migrations. Test fresh installation and upgrade from the previous supported schema. Before destructive change, verify a restorable copy in isolation and document a compatible rollback or forward repair. Check balances, latest restrictions, pending work and audit continuity afterward.
 
 Keep transactions short. Lock consistently, apply uniqueness in PostgreSQL and check cross-row limits inside the transaction. Follow [PostgreSQL locking guidance](https://www.postgresql.org/docs/current/explicit-locking.html) and [the AMI transaction boundaries](../design/11%20-%20Database%20and%20Data%20Structures.md). Do not hold database locks while waiting on an owner, model, webhook or venue response.
@@ -85,11 +100,11 @@ Commit a complete staged page and its download cursor together. Publish reconcil
 
 Use [design 26](../design/26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md) to separate synchronous checks, atomic writes and delayed reactions. Commit mandatory evidence and required outbox work with the business change. A stop uses its own audit sequence to recover missing notices independently of the queue. A repeated event cannot authorize another external operation.
 
-Treat the master stop as a deployment-wide authenticated operation. Commit its state, generation and audit before reporting success. Keep it independent of model calls, selected book, webhook delivery and billing. A stop prevents new submissions. An unresolved existing order retains its commitment. Releasing a stop cannot revive old authority. The simulator must prove both dispatch orderings before the project can rely on those guarantees.
+Treat the master stop as a deployment-wide authenticated operation. Commit its state, generation, receipt and audit together before reporting success. Keep it independent of model calls, selected book, webhook delivery and billing. A stop prevents new submissions. An unresolved existing order retains its commitment. Releasing a stop cannot revive old authority. The simulator must prove both dispatch orderings before the project can rely on those guarantees.
 
 ## 5. Access, privacy and cost
 
-Implement [owner session controls](../design/15%20-%20Security%20and%20Credential%20Management.md) before displaying private records. Use a trusted local HTTPS origin, host allowlist, opaque server-managed sessions, Secure and HttpOnly cookies, a restrictive SameSite policy and CSRF and origin checks on state changes. Follow [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html). Keep state changes off GET. Keyboard users must be able to reach the stop from dialogs.
+Implement [owner session controls](../design/15%20-%20Security%20and%20Credential%20Management.md) before displaying private records. Use the documented loopback HTTPS configuration, host allowlist, opaque server-managed sessions, Secure and HttpOnly cookies, a restrictive SameSite policy and CSRF and origin checks on state changes. Follow [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html). Keep business mutations off GET. A read may record security observations and invalidate expired authority as described in [design 26](../design/26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md). Keyboard users must be able to reach the stop from dialogs.
 
 Keep secret values in a runtime credential store. Exclude real account data, private exports, local configuration, passwords, certificates with private keys, browser state, database dumps, logs and raw prompts from the repository and test artifacts. Use synthetic substitutes and redaction tests. Keep public research citations and permitted derived evidence. Do not create a local webpage archive.
 
@@ -97,9 +112,18 @@ Default development and regression tests to no external traffic. Use injected ad
 
 ## 6. Verification contract
 
-I01 must supply these PowerShell entry points or document an equivalent reviewed interface. They are proposed names. Resolve paths relative to the project root. Use full PowerShell command names and propagate a nonzero exit code from a failed check. Never substitute a developer or owner database for a missing isolated test target.
+Run the Windows fixture checks in Windows PowerShell 5.1 (powershell.exe) with Google Chrome as the sole browser. Choose the appropriate entry point below. Document any replacement and verify compatibility before retiring a command. Resolve paths relative to the project root. Use full PowerShell command names and propagate a nonzero exit code from a failed check. Never substitute a developer or owner database for a missing isolated test target.
 
-| Proposed invocation | Evidence expected |
+### Verification frequency
+
+- **Documentation only.** Review the edited text. No application setup or test runs.
+- **Development and diagnosis.** Run only checks relevant to the change. Use individual suites to isolate a problem. Skip separate suite runs when a full run will cover the same work.
+- **Implementation or remediation handoff.** Require one successful `All` run on the final candidate. It includes Fast, Integration and Browser. Do not schedule them individually as prerequisites or repeat a successful run for confidence.
+- **Independent review.** Check the build identity, inventory, environment, outcomes and cleanup evidence. Reuse a complete matching `All` result and concentrate independent work on distinct probes. If reliable evidence is missing, run `All` once. Record reused evidence separately from work the reviewer performed.
+
+No fixed repetition counts apply, including for concurrency, clocks, database shutdown or cleanup. Exercise distinct required orderings with controlled inputs. Investigate failures and preserve their evidence. Rerun only for a specific reason, such as checking a correction or replacing an interrupted run. Never retry until green. A change to executable inputs or the mandatory inventory requires fresh handoff evidence. A documentation edit alone does not invalidate matching results.
+
+| Invocation | Evidence expected |
 | --- | --- |
 | `.\scripts\Setup.ps1` | Validate supported prerequisites, restore locked dependencies and prepare nonsecret local configuration. Explain missing trust or database setup. No silent privilege changes. |
 | `.\scripts\Check.ps1 -Suite Fast` | Formatting, lint, static types, unit and component tests. Fixed clock, no paid calls. |
@@ -115,6 +139,26 @@ Use configured development infrastructure only for setup. Once installed, routin
 Build [ARCH1–ARCH7](../design/27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md) into the existing suites as the relevant behavior appears. Fast checks enforce import direction, acyclic dependencies, isolated domains, record ownership and pure contracts. Integration checks use disposable PostgreSQL to test grants, migrations, earlier callers, financial invariants and transaction failures. Check excluded capabilities on the assembled server and in the browser. All includes the earlier critical workflows and reports any missing evidence.
 
 Use invalid examples to prove the checks detect violations. Review runtime wiring, database access and the diff as well as the import graph. At review, examine complexity, churn, repeatedly coupled changes, public contract changes and untested paths. Record concrete risks and decisions. A metric alone cannot establish correctness.
+
+### Independent review procedure
+
+Record why the selected scope fits the AMI change. Keep reports in [reviews](../reviews/) and preserve separate owner acceptance gates.
+
+| Scope | When to use it | Required coverage |
+| --- | --- | --- |
+| Comprehensive independent review | First implementation of an iteration or substantial architecture change | All applicable iteration criteria, architecture, safety, failure behavior, operational readiness and evidence quality |
+| Focused remediation review | Default after a failed review | Open blockers, causes, corrections, affected callers, shared guarantees and credible adjacent regressions |
+| Regression verification | Localized correction with a clear expected result and limited impact | Original failure, a valid counterpart or boundary and nearby behavior. This can complete the independent follow-up. |
+
+Carry forward unaffected conclusions with references. Expand only where evidence warrants it. Record the trigger and renew affected evidence. Return to comprehensive review if broader conclusions are invalidated by a systemic defect, substantial redesign or material scope expansion. Report material safety, security or integrity issues encountered in any scope. Deferred advisories alone do not restart review.
+
+Apply the steps below within the selected scope.
+
+1. **Identify the baseline.** Use a reviewer separate from the implementer. Record the build or source inventory including untracked inputs, specification revision, mandatory cases, environment, agreed exclusions and deferred owner checks. Use the [decision rules](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md#independent-iteration-review). Review the candidate without changing it.
+2. **Examine the evidence.** Apply the [verification frequency rules](#verification-frequency). Compare each in-scope prior finding with the actual correction and an adjacent ordering or valid counterpart. Derive expected results from the governing rule. Separate observed behavior, isolated fault injection, static analysis and unverified assumptions. Capture owner-visible results and durable effects where applicable.
+3. **Report findings.** For each ID give severity, basis, blocking decision and rationale, affected requirement or case, relevant source, expected and observed behavior, reproducible evidence, impact and the smallest correction or decision needed. Identify historical limitations. A checker blind spot alone does not establish an application defect.
+4. **Resolve scope questions.** Record the proposed interpretation, impact and decision owner. Resolve engineering details against the approved design. Refer changes to owner intent, risk or authority to the owner. Keep an advisory item separate from mandatory work. If scope changes, version the affected criteria and identify evidence requiring renewal. Never remove a failed obligation to obtain a pass.
+5. **Issue a disposition.** Map each prior finding to resolved, partial, unresolved or unverified. Report case and architecture outcomes, exclusions, blockers and advisory items separately. Identify the reviewed candidate and the next decision. After correction, independently recheck the affected guarantees on the new candidate and retain the prior report unchanged.
 
 ### Evidence and handoff
 

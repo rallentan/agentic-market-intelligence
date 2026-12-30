@@ -1,6 +1,6 @@
 # 25 · Module dependencies and interfaces
 
-**AMI** · Design draft 0.1 · 23 December 2026 · [Domain model](24%20-%20Domain%20Model%20and%20Bounded%20Contexts.md) · [Development standards](../iterations/00%20-%20Development%20Standards.md) · [Next · Transactions](26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md)
+**AMI** · Design draft 0.2 · 28 December 2026 · [Domain model](24%20-%20Domain%20Model%20and%20Bounded%20Contexts.md) · [Development standards](../iterations/00%20-%20Development%20Standards.md) · [Next · Transactions](26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md)
 
 Use one public contract per module. Consumers depend on the facts and operations that the owner explicitly exports. The implementation can change behind that boundary. A change to a contract's meaning requires review even when its Python type stays the same.
 
@@ -26,11 +26,11 @@ This is a growth pattern. Start a small layer as one file and split it when case
 | --- | --- | --- |
 | `shared` | Standard library and stable, domain-neutral values | Any module, workflow, framework, venue type or mutable policy |
 | Module `public.py` | Shared values and standard typing or value definitions | Private implementations, other modules, application construction and import-time I/O |
-| Module domain | Own pure domain code and shared values | Other modules, API, ORM, SDKs, storage, network, environment and real-time clock reads |
+| Module domain | Own pure domain code and shared values | Other modules, API, ORM, SDKs, storage, network, environment, real-time clocks and implicit host time zones |
 | Module application | Own domain and contracts, shared values, approved peer public contracts below | Concrete infrastructure, presentation, bootstrap and any private peer |
 | Module infrastructure | Own contracts, domain and application ports, approved libraries and shared values | Another module's repository, ORM mapping, private package or table writes |
-| Module presentation | Own public or application interface and presentation tools | Repositories, financial calculations and direct venue access |
-| `workflows` | Public contracts of participating modules and shared values | Private imports, SQL, provider payloads and direct construction of adapters |
+| Module presentation | Own public or application interface and presentation tools | Repositories, database drivers, direct SQL, financial calculations and direct venue access |
+| `workflows` | Public contracts of participating modules and shared values | Private imports, database drivers, direct SQL reads or writes, provider payloads and direct construction of adapters |
 | `bootstrap` | Concrete factories, configuration and registration for the chosen runtime | Business rules, bypass commands and live sender imports in the pilot |
 
 Keep shared types small. A typed book ID or exact asset quantity may belong in `shared`. A portfolio snapshot, fee allocation rule, approved instrument set and drawdown formula each have a domain owner. Keep pure modules free of framework annotations. Translate API schemas, database models and provider payloads at their boundaries.

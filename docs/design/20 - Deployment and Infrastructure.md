@@ -1,6 +1,8 @@
 # 20 · Deployment and infrastructure
 
-**AMI** · Design draft 0.2 · 23 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [Security](15%20-%20Security%20and%20Credential%20Management.md) · [Next · Acceptance](21%20-%20Testing%20and%20Acceptance%20Criteria.md)
+**I01 · Revision 3 baseline · 26 December 2026.** Revision 003 used the [stopped upgrade procedure](../../README.md#data-and-recovery) for revision 1 or 2. Keep the source intact and compare the staged installation with independently retained evidence. On shutdown signal the worker, allow four seconds for web draining, then join the worker and confirm database exit. A failed exit check requires preserving the affected installation offline.
+
+**AMI** · Design draft 0.5 · 29 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [Security](15%20-%20Security%20and%20Credential%20Management.md) · [Next · Acceptance](21%20-%20Testing%20and%20Acceptance%20Criteria.md)
 
 The Windows installation lets the owner inspect the existing portfolio and rehearse decisions. The cloud installation must demonstrate continuous monitoring and recovery before any live route can be considered. Moving the database to a server grants no new authority. This design covers OP-01 through OP-05, RK-05, AU-04 and UX-03.
 
@@ -44,7 +46,7 @@ Reject a mismatch between the permitted deployment scope and the stored book or 
 
 ### Calendar behavior
 
-Use UTC instants for elapsed intervals and America/Chicago for reporting. Package or verify an IANA time-zone database on both operating systems. [Python zoneinfo](https://docs.python.org/3/library/zoneinfo.html) describes the fallback to the `tzdata` package on systems without system data. A failed zone lookup blocks affected schedules and reports. Never silently substitute a fixed Central offset.
+Use UTC instants for recorded schedule boundaries, monotonic time for in-process waits and America/Chicago for reporting. Apply [design 28](28%20-%20Concurrency%20and%20Consistency%20Strategy.md#4-time-order-and-evidence) to worker age and authorization. Package or verify an IANA time-zone database on both operating systems. [Python zoneinfo](https://docs.python.org/3/library/zoneinfo.html) describes the fallback to the `tzdata` package on systems without system data. A failed zone lookup blocks affected schedules and reports. Never silently substitute a fixed Central offset.
 
 | Schedule | Unique key within a continuing book and schedule | Recovery rule |
 | --- | --- | --- |
@@ -87,6 +89,26 @@ Measure the potential data-loss interval from the last verified recoverable poin
 For a failed release, freeze new work and isolate the failed instance. Revert the binary only against a compatible schema. Otherwise restore separately or apply a tested forward repair. Reconcile all activity since the recovery point, including commands and spending. Never restore an old “running” flag over a later stop. If the old host might still transmit, prevent its access and verify exclusion before resumption.
 
 ## 6. Recovery rehearsal
+
+### I01 isolated fixture
+
+Record three separate conclusions for each rehearsal. The [data rules](11%20-%20Database%20and%20Data%20Structures.md#i01-history-verification) define the checks for the local fixture.
+
+| Assurance | Evidence and limit |
+| --- | --- |
+| Structural integrity · required | Required records exist with valid identities, scope, cardinalities and references. Reject missing or conflicting evidence. |
+| Semantic consistency · required | Check control transitions, bootstrap order, books, balances, worker activity intervals, outcomes, current lease and completion audit. Reject contradictions in these records. Identify inherited limits. The synthetic job’s diagnostic retry total requires no historical proof. |
+| Authenticity and freshness · independent comparison | Compare with evidence retained outside the restore. I01 covers the designated fixture comparison only. An internally consistent copy alone cannot establish origin or exclude a later Stop. |
+
+Report the first two results separately from the external comparison. An unavailable comparison leaves freshness unverified and the owner recovery step open. A mismatch fails the comparison. Keep the candidate isolated and preserve restrictions until resolved. Do not require reconstruction of events the fixture never recorded.
+
+For [revision 004](../../backend/migrations/004_history.sql), rehearse fresh initialization and separate upgrades from stopped revisions 1, 2 and 3. The [staging command](../../README.md#data-and-recovery) accepts all three versions. Preserve the original offline. On a private copy, verify the source version, apply the migration transaction, check the new version and effective grants, and invalidate transient sessions and previews. Keep jobs disabled during verification.
+
+If the shared view changes, use a new versioned migration. Rehearse fresh creation and every supported staged upgrade, including from revision 004. Preserve historical migrations, grants, identities and latest restrictions. Record the actual upgrade paths with the implementation evidence.
+
+Apply [the I01 history checks](11%20-%20Database%20and%20Data%20Structures.md#i01-history-verification). Compare the owner record, deployment, latest stop generation and restriction, both books and exact balances, receipts, audit and worker activity with independently retained evidence. An internally consistent older copy cannot establish freshness. Rehearse sign-in on a separate disposable copy. Reject contradictions, preserve uncertain installations offline and repair forward if a newer history exists. Never reset a restriction to make an upgrade pass.
+
+### Later sender rehearsal
 
 Use the simulated `INT-125` branch with a $125.25 reservation. Interrupt the sender after transmission and before acknowledgement. Record a manual stop, then restore an older copy that predates the stop in an isolated environment. The old copy lacks proof of current authority. In the success branch, supply a verified, continuous control history through the incident boundary from outside the restored snapshot. Treat an incomplete history, including a missing final generation, as the separate uncertainty branch. Keep dispatch disabled, recover the newer control record from verified evidence and reconcile the repeated `F70` event.
 

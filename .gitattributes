@@ -1,0 +1,14 @@
+# Reproduce the reviewed I01 working tree across Git configurations.
+/backend/** text=auto eol=lf
+/frontend/** text=auto eol=lf
+/scripts/** text=auto eol=lf
+/backend/migrations/004_history.sql text eol=crlf
+/backend/src/ami/bootstrap/api.py text eol=crlf
+/backend/src/ami/bootstrap/cluster.py text eol=crlf
+/backend/src/ami/modules/identity/domain.py text eol=crlf
+/backend/src/ami/modules/operations/public.py text eol=crlf
+/backend/src/ami/modules/policy/infrastructure.py text eol=crlf
+/backend/src/ami/workflows.py text eol=crlf
+/backend/tests/conftest.py text eol=crlf
+/scripts/Open.ps1 text eol=crlf
+/scripts/Owner.ps1 text eol=crlf

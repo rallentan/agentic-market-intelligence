@@ -1,6 +1,6 @@
 # 00 · Agentic Market Intelligence
 
-**Project overview** · Design draft 0.3 · 23 December 2026
+**Project overview** · Design draft 0.4 · 26 December 2026
 
 AMI helps one investor manage an existing Kraken portfolio. Two committees evaluate opportunities and explain their disagreements. The owner reviews proposed changes to core holdings. The high-volatility committee can act within a smaller, separately approved capital allocation. Both answer to the same portfolio policy.
 
@@ -8,9 +8,10 @@ The first release should answer a practical question for the owner. **Given what
 
 ## Reading order
 
+Start with the owner's [requirements interview](../AMI%20-%20Requirements%20Interview.md) and designs 01–02 for scope and system boundaries. For an implementation change, follow designs **23–28** in order, then apply the [development standards](../iterations/00%20-%20Development%20Standards.md) to the relevant [iteration](../iterations/00%20-%20Iteration%20Plan.md). Check [status](../../STATUS.md) for verified behavior and open findings.
+
 | Document | Use it to |
 | --- | --- |
-| [Iteration plan](../iterations/00%20-%20Iteration%20Plan.md) | Find the implementation sequence, review criteria and first two specifications. |
 | [Requirements interview](../AMI%20-%20Requirements%20Interview.md) | Recover the owner's choices, rejected proposals and unresolved details. Later answers override earlier ones. |
 | [01 · Software requirements](01%20-%20Software%20Requirements%20Specification.md) | Find the behavior and acceptance check for each requirement. |
 | [02 · System architecture](02%20-%20System%20Architecture.md) | Locate the code responsible for data, decisions, authority and recovery. |
@@ -39,6 +40,8 @@ The first release should answer a practical question for the owner. **Given what
 | [25 · Module dependencies and interfaces](25%20-%20Module%20Dependencies%20and%20Interfaces.md) | Check import direction, public contracts and compatibility with existing callers. |
 | [26 · Event architecture and transaction boundaries](26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md) | Decide what must commit together, what can happen later and how to recover from an interruption. |
 | [27 · Architecture governance and complexity management](27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md) | Review the likely impact of each iteration, its regression checks and its rollback plan. |
+| [28 · Concurrency and consistency strategy](28%20-%20Concurrency%20and%20Consistency%20Strategy.md) | Choose synchronization, prevent indirect blocking and test concurrent outcomes. |
+| [Iteration plan](../iterations/00%20-%20Iteration%20Plan.md) | Find the implementation sequence, review criteria and first two specifications. |
 | [Reporting, deployment and test sources](../../info/2026/AMI-reporting-deployment-and-test-sources.md) | Check the tax-year, infrastructure and time-zone references used by designs 19–22. |
 | [Research guide](../../info/2026/Kraken-research-guide.html) and [source register](../../info/2026/market-research-sources.csv) | Investigate data sources, published evidence and provider limitations. |
 

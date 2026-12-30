@@ -1,6 +1,8 @@
 # 12 · Dashboard and user experience
 
-**AMI** · Design draft 0.2 · 22 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [Data model](11%20-%20Database%20and%20Data%20Structures.md) · [Next · Conversation](13%20-%20Conversational%20Interface.md)
+**I01 · Revision 3 baseline · 26 December 2026.** An open or delayed release review ends at the earlier of elapsed browser time and observed server expiry. Keep the greatest trusted control or health time for review expiry only. Discard outdated responses and check again on confirmation. A new review requires an explicit owner action.
+
+**AMI** · Design draft 0.5 · 29 December 2026 · [Overview](00%20-%20Project%20Overview.md) · [Data model](11%20-%20Database%20and%20Data%20Structures.md) · [Next · Conversation](13%20-%20Conversational%20Interface.md)
 
 The first screen should tell the owner what the portfolio is worth, whether the figures are reliable, what needs attention and which actions AMI can currently take. The owner should be able to check a recommendation without hunting through agent transcripts.
 
@@ -91,6 +93,36 @@ Show 30-day coverage alongside the peak. Explain when an old peak leaving the ro
 Display order state separately from notification state. A failed Discord alert does not mean an approval or execution failed. After a disconnect, read the persisted stop state, current authorization and latest reconciliation boundary before enabling financial controls. Keep Stop available even if every other action is disabled.
 
 The manual stop must remain reachable from a transaction review, including when a modal is open. Activation uses a direct authenticated control without waiting for an assistant response or an additional dialog. Releasing the stop requires its own confirmation and does not restart an old order.
+
+### I01 first render and reconnect
+
+For an existing session, call [GET session](../iterations/01%20-%20Application%20Foundation.md#4-application-contract) independently of the book catalog. As soon as the session is verified, display a keyboard-accessible control strip with Stop and the fixture and no-submission labels. Start status, health and portfolio loading independently. Show “Stop status unknown” until verified. Keep Stop available while a poll is pending, while switching books and inside the release dialog.
+
+| Condition | Owner experience |
+| --- | --- |
+| Catalog slow or unavailable | Show “Portfolio unavailable” with a separate retry. Keep the signed-in view. Disable release until context and control state are verified. |
+| Session rejected or local service unavailable | Request sign-in for an invalid session. For a service failure show uncertainty and allow retry. Do not infer sign-out from a portfolio failure. |
+| Stop reply lost | Show unknown and recheck durable state. A transport retry uses the original command ID. A new press creates a new command. Never confirm a release on reconnect. |
+| No worker heartbeat yet | Show **Waiting** until the first observation. Use [observed time](28%20-%20Concurrency%20and%20Consistency%20Strategy.md#4-time-order-and-evidence) for age. Show **Delayed** for a future pulse or age of at least 15 seconds. An unresolved failure takes precedence. |
+
+Apply the [session deadline rules](28%20-%20Concurrency%20and%20Consistency%20Strategy.md#4-time-order-and-evidence) to both open reviews and responses still in flight. Discard replies from superseded sessions. A late reply cannot revive a dismissed review or replace a newer control generation.
+
+### One control state per dashboard
+
+Use one small React reducer for control status, generation, verification time, pending review and control feedback. The server owns the durable state. Render the strip, dialog, release action and control messages from the same reducer result. Keep portfolio, catalog and worker messages separate.
+
+Only that reducer can express a current Stop verdict. Generic errors describe service failure. Session handling owns sign-in, expiry and logout. Connectivity events invalidate pending requests. The health and portfolio views each own their availability and retire their own errors on recovery. A health observation can expire a review but cannot determine Stop state.
+
+Derive completeness from the snapshot reason and available totals. For a complete snapshot show the count of known holdings or confirm cash only when empty. For incomplete data label remaining holdings partially verified or show holdings unavailable when none can be verified. Retain independent cash and quantities. Omit a definitive count and allocation for incomplete data.
+
+| Input for the current session and deployment | Display and action |
+| --- | --- |
+| Verified stopped | Show the verified generation. Offer review only with current context and eligible session. |
+| Verified clear | Show clear and its generation. Dismiss any obsolete review and remove release actions. |
+| A preview contradicts the displayed state, or verification fails | Immediately show **Stop status unknown**, dismiss the review and disable release. Request fresh control status without waiting for the next poll. Never infer a generation or state from error text. |
+| A fresh verification or command result supersedes uncertainty | Replace state, generation and time together. Retire obsolete control feedback, preserving unrelated errors. For a replay use the current state returned alongside the receipt. |
+
+Scope each result, including errors, to its session, deployment and request. A context change invalidates book-bound reviews. Ignore superseded requests and older generations. A conflict at the same generation requires rechecking. A late response cannot undo a newer command or resolve uncertainty that arose after its request began. Keep any last-known value clearly historical. A signed-in owner retains direct Stop in every state. Never resubmit release automatically.
 
 ## 5. Interaction and accessibility
 

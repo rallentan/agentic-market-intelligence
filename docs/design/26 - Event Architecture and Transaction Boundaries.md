@@ -1,10 +1,14 @@
 # 26 · Event architecture and transaction boundaries
 
-**AMI** · Design draft 0.1 · 23 December 2026 · [Interfaces](25%20-%20Module%20Dependencies%20and%20Interfaces.md) · [Database](11%20-%20Database%20and%20Data%20Structures.md) · [Next · Governance](27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md)
+**I01 · Revision 3 baseline · 26 December 2026.** The final credential check and durable time observation share one outer transaction. Put tentative business writes and audit in a savepoint. A rejection rolls back those writes before committing the security observation. A newly issued session has an additional outer issuance transaction so a failed sign-in publishes nothing. Book navigation prepares the catalog and protects its target before taking the final credential lock. Revalidate the context version at the write.
+
+**AMI** · Design draft 0.4 · 28 December 2026 · [Interfaces](25%20-%20Module%20Dependencies%20and%20Interfaces.md) · [Database](11%20-%20Database%20and%20Data%20Structures.md) · [Next · Governance](27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md)
 
 When a partial fill arrives, AMI must account for the units, fee, remaining commitment and evidence together. A performance chart can catch up afterward. This document defines how to keep those two kinds of work separate across retries, outages and restarts.
 
 ## 1. Choose the interaction by consequence
+
+Apply [design 28](28%20-%20Concurrency%20and%20Consistency%20Strategy.md) for isolation, cross-workflow blocking and timing. Section 2 records how the I01 session and control decisions evolved through three reviews.
 
 | Interaction | Use it for | Completion means |
 | --- | --- | --- |
@@ -19,7 +23,7 @@ Use the simplest mechanism that meets the requirement. I01 can perform a direct 
 
 ## 2. Commit boundaries
 
-The coordinating use case owns the transaction lifetime. Bootstrap supplies transaction-bound public operations implemented by each [record owner](24%20-%20Domain%20Model%20and%20Bounded%20Contexts.md). A participant may validate or reject its change. Only the coordinator commits. A rejected transaction rolls back every pending mutation. Record a safe failure result separately when possible. Never publish a success event from a failed transaction.
+The coordinating use case owns the transaction lifetime. Bootstrap supplies transaction-bound public operations implemented by each [record owner](24%20-%20Domain%20Model%20and%20Bounded%20Contexts.md). A participant may validate or reject its change. Only the coordinator commits. Distinguish a denied action from an aborted transaction. A denial must leave the protected business state unchanged. If a final check observes expiry or clock reversal, commit the required security invalidation and denial evidence before returning a definitive refusal. An aborted transaction loses every pending change, including any invalidation within it. If persistence cannot be verified, withhold the affected authority until recovery. Never publish a success event from a failed transaction.
 
 | Operation | Commit together | Outside that transaction |
 | --- | --- | --- |
@@ -27,7 +31,7 @@ The coordinating use case owns the transaction lifetime. Bootstrap supplies tran
 | Activate stop | Deployment restriction, incremented generation, command receipt and audit sequence | Recover a sanitized notification from the committed audit stream. No outbox insert on this path. |
 | Release stop | Validate owner, expiry, current context and generation. Consume preview and commit the release, next generation, receipt and audit. | Reassess current restrictions. No queued attempt is revived. |
 | Stage private reads | Normalized rows or quarantined evidence, page identity and the corresponding cursor for a complete page | Request another page after commit. Keep an invalid page from advancing the cursor. |
-| Publish observations | Check source binding, current lease, capabilities and expected revision. Apply matched activity and post the snapshot, verified checkpoints, job outcome and audit together. | Refresh the view. A new verified revision requires fresh dependent risk checks. |
+| Publish observations | Check source binding, claimant, unexpired lease, claim generation, capabilities and expected revision. Apply matched activity and post the snapshot, verified checkpoints, job outcome and audit together. | Refresh the view. A new verified revision requires fresh dependent risk checks. |
 | Confirm an import | Revalidate and consume the preview. Commit accepted evidence, scoped holdings, new revision, receipt and audit. | Compare future updates against this scope. The import confers no order authority. |
 | Confirm a trade | Bound confirmation and audit against the current request, policy, session and terms | Reclassify before reservation. A pending or confirmed request alone reserves no cash. |
 | Reserve and prepare | Current checks, parent and slice bounds, one funding reservation, ready attempt and audit | Run final admission and sender checks. No network submission during reservation. |
@@ -40,6 +44,14 @@ Lock only records needed for the operation. Follow [design 11](11%20-%20Database
 ### Immediate restrictions and delayed consumers
 
 A committed portfolio, mark or policy change can invalidate the last risk assessment. At every admission and dispatch compare required versions and freshness against current authoritative facts. Withhold dependent work until a valid assessment exists. A slow analytics worker cannot extend yesterday's authority. A confirmed reduction in the drawdown limit must enforce the new restriction immediately. Recompute before permitting further dispatch, even when no committee is running.
+
+### I01 session and control decisions
+
+**First remediation, 24 December 2026.** A short observation transaction records session time before processing. Portfolio queries release the initial lock before projecting and recheck access and context afterward. Policy locks deployment control and consults a read-only history view owned by operations. Deployment transitions commit with their receipts and nonsecret confirmation evidence. Revocation invalidates dependent previews. Use a separate session correlation ID and exclude cookies and their digests from the audit. Migration 002 invalidates outstanding sessions and preserves earlier audit evidence.
+
+**Requirements from Review 02, 26 December 2026.** The initial observation cannot capture expiry during a later wait. Apply the denial rule above at the final check, including before returning private data. A blocked selection must not retain a resource needed to validate Stop. A matching historical context alone cannot prove current authority. Use [design 11](11%20-%20Database%20and%20Data%20Structures.md#i01-history-verification) for the evidence checks and [design 28](28%20-%20Concurrency%20and%20Consistency%20Strategy.md) for the competing operations and tests. On contradictory control evidence report unknown and withhold dependent work.
+
+**Decision after Review 03.** Select the query or command workflow explicitly. On private reads Identity owns the [ordered time observations](28%20-%20Concurrency%20and%20Consistency%20Strategy.md#4-time-order-and-evidence). Commit the updated session maximum and any invalidation before releasing a private response. Query projections receive the actual final guarded time from the same sample. Keep portfolio I/O outside the credential lock. For Stop and release, lock session then deployment, followed by the applicable preview. Policy checks eligibility and Operations records the outcome. On rejection roll back tentative effects before persisting invalidation. On uncertain commit, withhold confirmation and reconcile by command ID.
 
 ## 3. Stop and transmission ordering
 
