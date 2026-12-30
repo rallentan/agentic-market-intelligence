@@ -2,7 +2,7 @@
 
 **30 December 2026 · Conditionally accepted for development.** The owner authorized progression to I02 after a mixed walkthrough. M0 is closed for sequencing. The [backlog](../Backlog.md) records exceptions and the conditions for lifting restrictions. This decision applies only to M0.
 
-[Independent verification 06](01%20-%20Application%20Foundation%20Regression%20Verification%206.md) passed R6-01 and reused the 176-case result. The reviewed input fingerprint is recorded in [status](../../STATUS.md). A reviewed Git checkpoint remains outstanding. The owner observations below are separate from the automated evidence.
+[Independent verification 06](01%20-%20Application%20Foundation%20Regression%20Verification%206.md) passed R6-01 and reused the 176-case result. The reviewed input fingerprint is recorded in [status](../../STATUS.md). The subsequent Git checkpoint is `cbd8f68dc92186c666e2da59de37f1ce565e3d9b`. The owner observations below are separate from the automated evidence.
 
 ## Owner walkthrough
 

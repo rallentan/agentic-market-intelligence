@@ -6,7 +6,7 @@
 
 **Implementation evidence.** The [focused case](backend/tests/test_integration.py#L2122) failed before correction and passed afterward. The 55 inputs including untracked files hash to `ADE00E2DAC2182AA327DD1B08CA1759470A905C1309EB10574E4AF9D5EFB88BA`. One `.\scripts\Check.ps1 -Suite All` run passed all 176 mandatory cases in 431.63 s (441.60 s wall time). Fast 54, Integration 108 and Chrome 14. Exit 0, zero missing, failed or skipped cases. PostgreSQL shutdown and temporary cleanup passed. See the [handoff evidence](docs/reviews/01%20-%20Application%20Foundation%20Remediation%206.md#handoff-evidence) for the inventory and environment.
 
-**Next.** Record the reviewed I01 checkpoint, then begin [Kraken integration](docs/iterations/02%20-%20Kraken%20Integration.md) with isolated synthetic fixtures and public market data. Follow the [backlog](docs/Backlog.md) gates. No private account access, persistent operational deployment or live operations. Four advisories remain deferred.
+**Next.** Reviewed I01 checkpoint `cbd8f68dc92186c666e2da59de37f1ce565e3d9b` reproduces all 55 verified inputs. Begin [Kraken integration](docs/iterations/02%20-%20Kraken%20Integration.md) with isolated synthetic fixtures and public market data. Follow the [backlog](docs/Backlog.md) gates. No private account access, persistent operational deployment or live operations. Four advisories remain deferred.
 
 ## Fifth remediation · historical evidence
 

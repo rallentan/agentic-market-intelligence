@@ -318,6 +318,6 @@ After independent verification succeeds, use a designated isolated fixture on th
 - [x] Record the independently reviewed build and limitations from Review 05.
 - [x] Record [Review 06](../reviews/01%20-%20Application%20Foundation%20Review%206.md) on Remediation 05 and the R6-01 correction.
 - [x] Obtain independent regression verification of R6-01 on Remediation 06 and record the owner’s decision.
-- [ ] Hand I02 the authorized context, snapshot projection, worker, clock, control and audit interfaces. Identify the reviewed Git revision.
+- [x] Hand I02 the authorized context, snapshot projection, worker, clock, control and audit interfaces at reviewed I01 checkpoint `cbd8f68dc92186c666e2da59de37f1ce565e3d9b`. The restrictions in the owner decision still apply.
 
 [Continue to I02 · Kraken integration](02%20-%20Kraken%20Integration.md)
