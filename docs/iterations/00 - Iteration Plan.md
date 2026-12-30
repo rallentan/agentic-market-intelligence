@@ -1,6 +1,6 @@
 # AMI · Iteration plan
 
-**Planning draft 0.6 · 28 December 2026** · [Development roadmap](../design/22%20-%20Development%20Roadmap.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [Standards](00%20-%20Development%20Standards.md)
+**Planning draft 0.7 · 30 December 2026** · [Development roadmap](../design/22%20-%20Development%20Roadmap.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [Standards](00%20-%20Development%20Standards.md)
 
 **First demonstration.** Open the authenticated Windows dashboard, inspect a $12,000 synthetic portfolio, activate the master stop and see the same stop after a restart. The second demonstration uses a separate read-only Kraken observation view and shows the difference between a complete account snapshot and a partial import.
 
@@ -17,7 +17,9 @@ The [interview](../AMI%20-%20Requirements%20Interview.md) records owner decision
 | Next two | Detailed specification, tests, demonstration and completion checklist | Before starting the earlier of the pair |
 | Current iteration | Ordered implementation tasks and expected evidence | As each independently testable change lands |
 
-Start with [I01 · Application foundation](01%20-%20Application%20Foundation.md), followed by [I02 · Kraken integration](02%20-%20Kraken%20Integration.md). Check the current prerequisites before writing code. After I01 closes, detail I03 and extend the near-term scope through I06. Split an oversized iteration into named parts under the existing ID. Preserve the original acceptance cases and record any change to the handoff.
+**After I01 · 30 December 2026.** [I01](01%20-%20Application%20Foundation.md) is conditionally accepted. [I02](02%20-%20Kraken%20Integration.md) and [I03 · Portfolio management](03%20-%20Portfolio%20Management.md) are detailed. The near-term window covers I02–I06. See the [completed checklist](../../STATUS.md#i01-planning-handoff). Apply the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) at each close. After I02, detail I04 alongside I03 and extend the window through I07.
+
+Check current prerequisites before coding. Split an oversized iteration into named parts under the existing ID. Preserve the original acceptance cases and record any change to the handoff.
 
 ### Architecture review for each iteration
 
@@ -33,7 +35,7 @@ For example, I02 introduces an account reader and extends the snapshot view. I01
 | --- | --- | --- | --- |
 | I01 | [Application foundation](01%20-%20Application%20Foundation.md) | M0 design contracts | Sign in locally, inspect a fixture, stop, restart and restore in isolation. |
 | I02 | [Kraken integration](02%20-%20Kraken%20Integration.md) | I01 | Reconcile read-only balances, commitments and activity. Show dated security holdings and an interrupted refresh. |
-| I03 | Portfolio management | I02 | Reconcile value, availability, liabilities, mandate ownership and overlapping exposures. |
+| I03 | [Portfolio management](03%20-%20Portfolio%20Management.md) | I02 | Reconcile value, availability, liabilities, mandate ownership and overlapping exposures. |
 | I04 | Market data | I02 identity, I03 mark contract | Trace a price and indicator to a completed interval. Discover an instrument and reject a symbol collision. |
 | I05 | Risk management | I03, I04 | Explain a marked drawdown, leverage alert, coverage gap and recovery without clearing the manual stop. |
 
@@ -79,19 +81,23 @@ I20–I21 may overlap I16–I19 after M3. Freeze the recovery targets before any
 
 ## 3. Near-term work boundaries
 
-| Iteration | Include now | Defer and hand off |
-| --- | --- | --- |
-| I01 | Windows-only application, owner session, real PostgreSQL migrations, isolated fixture books, an authenticated deployment stop, job and audit records, a recovery drill and test entry points | Give I02 a read-only snapshot interface and a controlled worker. No private network adapter or order path. |
-| I02 | Restricted Kraken reads, statement fallback, stable product identity, scoped coverage, staged pages, aliases, order and fee matching, restart and visible discrepancies | Give I03 reconciled quantities with as-of times and identified unknowns. Market valuation, recommendations, continuous monitoring and execution come later. |
-| I03 | Reuse I02 boundaries. Apply dated marks and FX from fixtures or permitted observations. Calculate equity, mandate attribution, funds available, basis coverage and unrealized results. Record assignments as scenarios until confirmed under I11–I13. | Give I04 a versioned mark request by exact instrument. Give I05 a time series of snapshots with coverage and external flows. Defer broker lot elections and tax exports. |
-| I04 | Populate mark requests with permitted data. Include technology stocks, ETFs and crypto. Record sessions, corporate actions, source rights and usable times. Compute closed-bar indicators and expose missing intervals. | Give I05 reliable and deliberately degraded mark histories and I07 a cutoff-aware evidence interface. Defer textual research and provider calls. |
-| I05 | Apply the 20% portfolio limit on trailing 30-day marked equity. Recalculate on mark changes and peak expiry. Show incomplete coverage, leverage bands and proximity to liquidation. Test limit edits using fixture policies. | Give I06–I09 read-only risk evidence. Defer real policy editing, automatic emergency actions and the calibration of independent forecasts. |
+Entry conditions describe engineering dependencies. They do not authorize access or spending. Use isolated fixtures under the M0 exceptions. Until I06, only separately permitted and verified no-cost public data may supplement synthetic inputs under those exceptions. Keep fixture tests offline.
+
+| Iteration | Entry conditions | Include now | Defer and hand off |
+| --- | --- | --- | --- |
+| I02 · Kraken | Reviewed I01 checkpoint, isolated revision 005 copy, authenticated context, Stop and worker contracts | Synthetic account reads, stable IDs, scoped coverage, dated statement preview, commitments, fee matching, restart and visible discrepancies | I03 receives immutable opening and updated observations with times, exceptions, acquisition links and separate debt case. Defer valuation, streaming and execution. Private checks blocked. |
+| I03 · Portfolio | I02 published revisions, verified scope boundaries, holdings, holds and liability evidence | Dated fixture marks and FX, equity, availability, mandate scenarios, overlap, basis gaps, unrealized results and external flows | I04 gets exact mark requests. I05 gets versioned history and gaps. No assignment authority, tax exports or broker lot elections. |
+| I04 · Market data | I02 identities, I03 mark contract and evidence of rights for each external source | Technology shares, ETFs and crypto, instrument discovery, sessions, corporate actions, prices, conversion, usable times, closed intervals and indicators | I05 gets complete and degraded histories. I06 gets dated test inputs. I07 gets cutoff-aware evidence. Defer text research and model calls. |
+| I05 · Risk | I03 equity and external flows, I04 mark histories, versioned fixture assumptions for D1 | Rolling 30-day drawdown at an initial 20% limit, limit edits in fixtures, peak expiry, gaps, leverage alerts and liquidation proximity where supported | Give I06–I09 read-only results with assumptions and gaps. Defer real policy edits, automatic emergency action and forecast calibration. |
+| I06 · AI infrastructure | I01 operations and clock, I04 frozen inputs, synthetic rates and allowance. D4 processing rights and confirmed allowance before paid use. | [Provider adapters](../design/03%20-%20Agent%20Network%20Architecture.md) for OpenAI, Anthropic and Gemini, validated replies, timeouts, usage and [project-wide cost reservations](../design/18%20-%20Operating%20Cost%20Management.md). Start with recording transports. | I07–I09 receive versioned requests, validated results, explicit missing replies and cost receipts. Defer research ingestion, analyst recommendations and voting. Simulated calls cannot establish hosted coverage. |
 
 **I03 check.** Use $9,000 of holdings, $3,000 gross cash, $200 already held and $500 debt. Equity is $11,500. Only $2,800 of that cash is available. A missing acquisition price leaves gain unknown without deleting market value. A missing current mark prevents a verified total.
 
 **I04 check.** Supply a completed interval and a newer unfinished one, plus a filing revision usable tomorrow. Today's indicator uses the completed interval. The I04 availability filter excludes the later revision using synthetic timestamps. I07 repeats this check through the filing adapter. A similarly named token cannot satisfy a share mark request.
 
 **I05 check.** At a $15,000 peak and $12,000 current, intervention starts at exactly 20%. Remove that peak at the proposed 720-hour boundary with the remaining marks all $12,000. The drawdown restriction clears. A separately activated manual stop persists. With only ten days of marks, display observed coverage and withhold a verified all-clear.
+
+**I06 check.** Under OP-03 race two $10 reservations from different books against $16 project headroom. Admit one. After a timeout retain the unresolved $10 and display $6 remaining. Defer a further $10 round without calling a provider. Stop, alert handling and reconciliation remain available without model spend. Use a recorded alert in advance of the notification adapter. Test three distinct recorded provider replies and a malformed reply separately. A malformed reply cannot count as a hold.
 
 ## 4. Milestone exits and decisions
 
@@ -114,7 +120,7 @@ Follow the [open decisions](../design/01%20-%20Software%20Requirements%20Specifi
 3. **Verify.** Follow the [verification frequency rules](00%20-%20Development%20Standards.md#verification-frequency). Include prior regressions and iteration-specific failure cases in the single handoff run. Preserve versions, commands, results and known gaps.
 4. **Review independently.** Use the [independent review procedure](00%20-%20Development%20Standards.md#independent-review-procedure). Examine the actual changes for authority, data quality, security, accounting and design deviations. Compare actual modules, dependencies and side effects with the forecast. Resolve blockers, record advisory work separately and repeat affected checks. Return corrected work for independent verification before owner acceptance.
 5. **Demonstrate.** Follow the owner walkthrough. Record what was shown and whether it used fixtures, recorded responses or authorized observations.
-6. **Close.** Update [traceability](00%20-%20Requirements%20Traceability.md), project status and decisions. Record actual impact, supporting evidence, the reviewed Git checkpoint and remaining blocks. Prepare the next detailed specification.
+6. **Close.** Update [traceability](00%20-%20Requirements%20Traceability.md), project status and decisions. Record actual impact, supporting evidence, the reviewed Git checkpoint and remaining blocks. Complete the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) and record the result in `STATUS.md`.
 
 If an external integration is unavailable, record the verified simulated scope and the blocked external check separately. Do not mark the dependent milestone passed. Medium-term strategies, mobile access and an optional technical-analysis ML signal remain beyond this initial sequence.
 

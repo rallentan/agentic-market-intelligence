@@ -1,8 +1,8 @@
 # AMI · Requirements traceability
 
-**Planning draft 0.6 · 29 December 2026** · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Requirements](../design/01%20-%20Software%20Requirements%20Specification.md) · [Acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md) · [Standards](00%20-%20Development%20Standards.md)
+**Planning draft 0.7 · 30 December 2026** · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Requirements](../design/01%20-%20Software%20Requirements%20Specification.md) · [Acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md) · [Standards](00%20-%20Development%20Standards.md)
 
-**Baseline.** All 36 requirements have planned work. The [first review](../reviews/01%20-%20Application%20Foundation%20Review.md) led to [remediation](../reviews/01%20-%20Application%20Foundation%20Remediation.md). [Review 02](../reviews/01%20-%20Application%20Foundation%20Review%202.md#i01-acceptance-cases) failed four of nine I01 cases despite the passing automated suite. [Review 03](../reviews/01%20-%20Application%20Foundation%20Review%201.md) also failed T02, T05, T06 and T08. [Review 04](../reviews/01%20-%20Application%20Foundation%20Review%204.md) failed T03, T06, T07 and T08. [M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) conditionally closes M0 for sequencing. Broader acceptance cases remain open. This register links design to evidence. Track results by scope. I01 and I02 supply partial evidence for several later requirements. A passing early test cannot close the entire requirement.
+**Baseline.** All 36 requirements have planned work. The [first review](../reviews/01%20-%20Application%20Foundation%20Review.md) led to [remediation](../reviews/01%20-%20Application%20Foundation%20Remediation.md). [Review 02](../reviews/01%20-%20Application%20Foundation%20Review%202.md#i01-acceptance-cases) failed four of nine I01 cases despite the passing automated suite. [Review 03](../reviews/01%20-%20Application%20Foundation%20Review%201.md) also failed T02, T05, T06 and T08. [Review 04](../reviews/01%20-%20Application%20Foundation%20Review%204.md) failed T03, T06, T07 and T08. [M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) conditionally closes M0 for sequencing. Broader acceptance cases remain open. This register links design to evidence. Track results by scope. Early iterations supply partial evidence for several later requirements. A passing early test cannot close the entire requirement.
 
 ## 1. Reading the matrix
 
@@ -80,6 +80,20 @@ Record results using the full local case ID, such as I02-T05, alongside each app
 | --- | --- | --- |
 | [I01 tests](01%20-%20Application%20Foundation.md) | Local access, session boundaries, decimal fixture, book isolation, durable stop, failure states, clock and restore | The stop race requires an actual simulated sender in I12. Continuous coverage requires the cloud rehearsal. |
 | [I02 tests](02%20-%20Kraken%20Integration.md) | Identity, permission checks, account intake, holds, cursor recovery, duplicate prevention and statement exceptions | Valuation comes in I03. Instrument discovery expands in I04. Broker permissions require dated account evidence. |
+| [I03 tests](03%20-%20Portfolio%20Management.md#5-reference-inputs-and-acceptance-cases) | Reconciled valuation, distinct free balances, missing basis, overlapping exposures, attribution and immutable history | Market feeds arrive in I04 and risk in I05. No real account, tax election, delegated spending or execution evidence. |
+
+### I02–I06 planning coverage
+
+These mappings describe planned checks. Record execution separately. [M0 restrictions](../Backlog.md) remain in force.
+
+| Local cases | Requirement contributions | State after I01 |
+| --- | --- | --- |
+| I02-T01–T04 | PF-01–PF-03, PF-07, AU-04, UX-03, OP-01 · access, product identity, opening quantities, fees | Unrun · synthetic |
+| I02-T05–T09 | PF-01, PF-03, PF-06, PF-07, MD-08, AU-04, RK-05, UX-01, UX-03, OP-01–OP-03 · recovery, coverage, imports, isolation and Stop | Unrun · synthetic |
+| I02-T10 | PF-01, PF-02, OP-01 · dated private account comparison | Blocked · B01–B03, separate authorization and D4 evidence required |
+| I03-T01–T05, T10–T11 | PF-01 primary · equity, availability, coverage, publication and recovery. T05 also supports PF-05. | Unrun · synthetic |
+| I03-T06–T09, T12 | PF-07, MD-02, AU-02, MD-05, RK-01, UX-01 · basis, scenarios, exposure, flows and accessible display | Unrun · synthetic |
+| [Near-term checks](00%20-%20Iteration%20Plan.md#3-near-term-work-boundaries) | I04 · PF-03 and PF-06 instrument identity and cutoff. I05 · RK-01 and RK-04 risk. I06 · OP-03 shared spending and MD-06 provider isolation. | Planned · detailed case IDs follow at each boundary |
 
 ### I01 local evidence
 
@@ -167,7 +181,7 @@ Names are searchable test fragments. Parameterized IDs can differ between builds
 | D1 · Valuation | I02–I05 | Record accepted marks, coverage, flows and product-specific exposure rules. Missing contract sizing blocks that product. |
 | D2 · Emergency actions | I11–I14 | Specify independent forecasts, restrictions, clearance, protection precedence and outstanding orders. Keep exceptions disabled meanwhile. |
 | D3 · Portfolio decisions | I08–I09, I14, I16–I19 | Retain experiment results and confirm the selected protocol, influence changes and rebalance treatment. |
-| D4 · Integrations | I02, I04, I06–I07, I18, I20 | Verify scope and rights before connecting, confirm budget before spending and verify basis sources before claiming coverage. |
+| D4 · Integrations | I02–I04, I06–I07, I18, I20 | Verify scope and rights before connecting, confirm budget before spending and verify basis sources before claiming coverage. |
 | D5 · Release | I12, I17, I19–I23 | Freeze qualifying targets before tests. Distinguish eligibility for review, owner authorization and subsequent identity checks. |
 
 For each run retain requirement, case, iteration, build, environment, data origin, expected result, actual result, evidence path and reviewer disposition. Keep **Unrun**, **Blocked**, **Failed** and **Passed** distinct. A passed local case supports only its demonstrated scope. Reopen affected rows when contracts change. A complete row count is a planning check.

@@ -6,7 +6,18 @@
 
 **Implementation evidence.** The [focused case](backend/tests/test_integration.py#L2122) failed before correction and passed afterward. The 55 inputs including untracked files hash to `ADE00E2DAC2182AA327DD1B08CA1759470A905C1309EB10574E4AF9D5EFB88BA`. One `.\scripts\Check.ps1 -Suite All` run passed all 176 mandatory cases in 431.63 s (441.60 s wall time). Fast 54, Integration 108 and Chrome 14. Exit 0, zero missing, failed or skipped cases. PostgreSQL shutdown and temporary cleanup passed. See the [handoff evidence](docs/reviews/01%20-%20Application%20Foundation%20Remediation%206.md#handoff-evidence) for the inventory and environment.
 
-**Next.** Reviewed I01 checkpoint `cbd8f68dc92186c666e2da59de37f1ce565e3d9b` reproduces all 55 verified inputs. Begin [Kraken integration](docs/iterations/02%20-%20Kraken%20Integration.md) with isolated synthetic fixtures and public market data. Follow the [backlog](docs/Backlog.md) gates. No private account access, persistent operational deployment or live operations. Four advisories remain deferred.
+**Next.** Reviewed I01 checkpoint `cbd8f68dc92186c666e2da59de37f1ce565e3d9b` reproduces all 55 verified inputs. Begin [I02.1](docs/iterations/02%20-%20Kraken%20Integration.md#5-implementation-work-and-reference-data) by pinning paper reader and recovery examples, then verify an isolated upgrade from migration 005. Keep fixture tests offline. Only verified no-cost public data is eligible for separate external checks. Follow the [backlog](docs/Backlog.md) gates. No private account access, persistent operational deployment or live operations. Four advisories remain deferred.
+
+## I01 planning handoff
+
+**30 December 2026 · Planning complete.** [Checklist](docs/iterations/00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) applied at conditional M0 acceptance. I02 implementation and tests have not started.
+
+- [x] **Handoff.** Compared the reviewed paper reader, opening identities, audit and single-job recovery checks with [I02 compatibility requirements](docs/iterations/02%20-%20Kraken%20Integration.md#i01-compatibility-and-recovery). B05 closed. Carry B01–B04, B06 and the four deferred advisories.
+- [x] **Whole project.** Reviewed the [delivery sequence](docs/iterations/00%20-%20Iteration%20Plan.md#2-delivery-sequence). Dependencies and milestone outcomes remain unchanged. M1 requires permitted account evidence beyond fixtures.
+- [x] **Next five.** [I02–I06](docs/iterations/00%20-%20Iteration%20Plan.md#3-near-term-work-boundaries) have entry conditions, scope, exclusions and handoffs.
+- [x] **Next two.** Updated I02 and detailed [I03](docs/iterations/03%20-%20Portfolio%20Management.md). Matched the observation replay, coverage gaps and independent debt example.
+- [x] **Current.** I02.1–I02.6 specify ordered work and expected evidence. Preserve I01 authorization, Stop, paper identities and recovery.
+- [x] **Readiness.** Cross-checked designs and [traceability](docs/iterations/00%20-%20Requirements%20Traceability.md#i02i06-planning-coverage). No planning gap blocks synthetic work. I02-T10 remains blocked. D1 and D4 assumptions remain provisional. At I02 close, review I03, detail I04 and extend through I07.
 
 ## Fifth remediation · historical evidence
 

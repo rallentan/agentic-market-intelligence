@@ -320,4 +320,6 @@ After independent verification succeeds, use a designated isolated fixture on th
 - [x] Obtain independent regression verification of R6-01 on Remediation 06 and record the owner’s decision.
 - [x] Hand I02 the authorized context, snapshot projection, worker, clock, control and audit interfaces at reviewed I01 checkpoint `cbd8f68dc92186c666e2da59de37f1ce565e3d9b`. The restrictions in the owner decision still apply.
 
+**Planning handoff.** The [I01 checklist record](../../STATUS.md#i01-planning-handoff) covers I02–I06. Carry all [owner exceptions](../Backlog.md) forward.
+
 [Continue to I02 · Kraken integration](02%20-%20Kraken%20Integration.md)

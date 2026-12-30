@@ -1,6 +1,6 @@
 # I02 · Kraken integration
 
-**Implementation specification 0.4 · 26 December 2026** · Ready for restricted development · [Plan](00%20-%20Iteration%20Plan.md) · [Standards](00%20-%20Development%20Standards.md) · [Prerequisite · I01](01%20-%20Application%20Foundation.md)
+**Implementation specification 0.5 · 30 December 2026** · Ready for restricted development · [Plan](00%20-%20Iteration%20Plan.md) · [Standards](00%20-%20Development%20Standards.md) · [Prerequisite · I01](01%20-%20Application%20Foundation.md)
 
 **Owner outcome.** Open an observation view, see what Kraken reports, distinguish cash from commitments and identify which products or time periods need more evidence. If a refresh fails, the owner can still see the last verified state, its age and the cause of the gap.
 
@@ -8,7 +8,11 @@ I02 contributes to M1. It begins PF-01–PF-03, PF-06, PF-07, MD-08, AU-04, RK-0
 
 ## 1. Scope and prerequisites
 
-[M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) permits synthetic fixtures and public market data now. Follow the [backlog](../Backlog.md) gates. Do not provision private credentials, access real accounts or run I02-T10 while B01–B03 remain open. No persistent deployment or live operations. The observation profile instructions below apply only after clearance and separate authorization. Start from I01’s reviewed database, authenticated context, status and stop controls, worker, injected clock and isolated fixtures. Confirm the observation profile is separate from the fixture profile. Only the observation worker may resolve a configured read credential. Default tests run in I01’s fixture profile using a synthetic observation book, the two paper books and an injected read transport. Reserve the separate observation profile for authorized real account reads. Before I06, admit only verified no-cost sources unless the shared spending checks have been implemented early. Synthetic tests require no owner credentials.
+[M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) permits synthetic fixtures and public market data. Begin with the reviewed I01 checkpoint `cbd8f68` and its authenticated context, Stop controls, worker, injected clock and isolated fixtures. Preserve the [backlog](../Backlog.md) restrictions on persistent deployment, real data and live operations.
+
+**Current scope.** Use a synthetic observation book alongside the two paper books. Exercise account reads, permissions, statements and errors through injected inputs. Keep the mandatory suite offline with recorded public responses. Any separate public check needs verified rights, no cost and an isolated public-only path. Keep paid sources disabled until shared spending controls and authorization exist.
+
+**Blocked scope.** Keep I02-T10 blocked until B01–B03 are resolved, D4 rights are verified and the owner authorizes the check. Do not provision private keys or import real statements. The private connection instructions below describe the later observation profile. Only its worker may resolve a configured read credential. Keep its storage and configuration separate from fixtures.
 
 | Include now | Later work |
 | --- | --- |
@@ -34,8 +38,28 @@ The existing account is already invested. Never seed a real book from the estima
 | Dependencies | Permit `portfolio` application code to use `market_data.public`. Bind a narrow HTTP transport and statement parser at startup. Record and lock any additional dependencies after reviewing the actual need. |
 | External effects | Recorded transport only in fixtures. In the separately configured observation profile, use authorized, verified no-cost reads only until spending controls exist. No trading, transfers or notification delivery. |
 | Concurrent operations | A replaced worker cannot publish. Validate the current claim under lock before a conditional update of the expected book revision. Reject stale candidates without changing verified balances. Test both takeover orders in I02-T09 under [design 28](../design/28%20-%20Concurrency%20and%20Consistency%20Strategy.md#6-required-evidence-for-a-changed-workflow). |
-| Regression suite | Rerun all nine I01 cases and [architecture checks](../design/27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md). Exercise I02-T01–T09 with recorded responses. Track the separately authorized I02-T10 independently. |
+| Regression suite | Include the automated coverage of all nine I01 cases in the single handoff run alongside [architecture checks](../design/27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md). Exercise I02-T01–T09 with recorded responses. Track the separately authorized I02-T10 independently. |
 | Rollback | Disable new refreshes, quiesce workers and remove access to the read credential. Keep published revisions, pending work, checkpoints, control state and audit. Test I01 fixtures in their isolated profile. Run an older build on observation storage only after compatibility is proven. Otherwise keep that profile offline pending repair. |
+
+### I01 compatibility and recovery
+
+These constraints come from the I01 checkpoint. Change the observation path without relaxing the paper guarantees. Map every new table to an owner and test grants on a fresh installation and an isolated upgrade from migration 005.
+
+| Existing constraint | I02 decision | Evidence |
+| --- | --- | --- |
+| [Paper schema](../../backend/migrations/001_foundation.sql) keys snapshot by book. The [reader](../../backend/src/ami/modules/portfolio/public.py) assumes known cash, debt and commitments. | Retain paper v1 semantics. Give observations distinct immutable revisions and an explicit current pointer by scope. Use a typed observation result that preserves unknown amounts. Do not coerce an empty first refresh into a funded paper snapshot. | T03, T05 and T06 read old and new boundaries independently. Existing paper clients and saved I01 response examples still pass. |
+| [Portfolio verification](../../backend/src/ami/modules/portfolio/infrastructure.py) expects exactly Paper A and B. [Recovery](../../backend/src/ami/bootstrap/recovery.py) checks session audit books against opening identities. | Register permitted synthetic observation identities separately. Keep both paper identities and their exact opening checks. Scope context choices and audit verification to their registered identities. Preserve the original paper default. | T07 and T09 restore after a synthetic import and book switch. Accept registered histories. Reject unknown audit books, an extra unregistered book and damaged paper openings. |
+| [Worker verification](../../backend/src/ami/modules/operations/infrastructure.py) expects one opening job. | Preserve the opening job and its heartbeat and lease rules. Track refresh claims separately with explicit type, book and scope. Reject unexpected jobs. A stopped-copy drill must never execute work. | T05 and T09 verify an interrupted refresh in a cold copy, recover once on isolated restart and retain the I01 obsolete-lease rejection. |
+
+### Contention and failure evidence
+
+Follow [design 28](../design/28%20-%20Concurrency%20and%20Consistency%20Strategy.md). Use controlled clocks, independent connections and barriers. Keep remote waits outside transactions and never hold a session lock while waiting for a book or worker.
+
+| Invariant and competing paths | Decision and order | Failure and check |
+| --- | --- | --- |
+| Refresh admission versus retry, switch or Stop | Resolve book dependencies first. Bind a unique scoped command and coalesce matching work. Recheck session and context after waits before committing admission. | T09 pauses admission while Stop commits. A stale request creates no work. An already admitted job stays bound to its original book. |
+| Refresh takeover versus publication | Serialize publication on the book guard, then claim, then scoped revision. Recheck capability, unexpired claim generation and base revision under lock. A takeover never takes these locks in reverse. | T05 interrupts either side of a page commit. T09 replaces a paused claimant. Reject both stale completion orders and preserve the last verified state. |
+| Statement confirmation versus another import or refresh | Use the same book guard before the preview and revision. Recheck owner context, expiry and base before consuming the preview. Commit receipt and import together. | T07 races confirmation against a competing publication in both orders. Reject stale consent. An identical authorized retry returns the original receipt without another posting. |
 
 **Actual impact** remains pending implementation and independent review. Record the observed dependency, schema and permission changes, regression evidence, blocked checks and remaining risk here at close.
 
@@ -133,12 +157,12 @@ Bind the file revision, authenticated book and account, source statement ID, row
 
 | Task | Work | Review evidence |
 | --- | --- | --- |
-| I02.1 | Extend schema and context handling for observed books, product identity, read capabilities and staged jobs. | Check the owner map and grants. Upgrade I01 without changing either fixture or the control generation. |
+| I02.1 | Pin I01 reader and restore examples. Extend schema, context, product identity, read capabilities and staged jobs using the compatibility table above. | Verify ownership and grants, new install and upgraded I01 copy, mixed-book restore and refusal of unregistered identities. Preserve both fixtures and the control generation. |
 | I02.2 | Implement the read operation allowlist, secret reference, rate coordinator and recorded-response transport. | A synthetic overprivileged key stops before balance reads. No permitted request can change venue state. |
 | I02.3 | Normalize assets, balances, positions, commitments and dated securities imports. | Statement preview and synthetic spot responses reproduce the opening fixture below. |
-| I02.4 | Stage bounded history, resolve aliases, deduplicate fees, compare closing observations and publish. | Database tests interrupt, restart and race two refreshes. The previous verified revision survives failure. |
+| I02.4 | Stage bounded history, resolve aliases, deduplicate fees, compare closing observations and publish immutable revisions. | Interrupt, restart and race two refreshes. Verify prior revision survival, the expected winner and one publication. Export synthetic replay inputs for I03. |
 | I02.5 | Add source status, refresh and import preview to the authenticated dashboard. | Inspect holdings by scope and reproduce the interrupted-refresh screen. |
-| I02.6 | Run regression and recovery suites. Rehearse disabling the adapter and starting the isolated fixture profile. Record any separately authorized connection evidence. | Document demonstrated capability, restrictions, owner walkthrough and I03 handoff. |
+| I02.6 | Rehearse adapter disablement, isolated restart and restore. Use one final All run under the [verification rules](00%20-%20Development%20Standards.md#verification-frequency). | Map observed results to cases, blocked checks, independent review, owner walkthrough and the I03 handoff. |
 
 ### Synthetic observation fixture
 
@@ -170,6 +194,10 @@ The opening refresh ends at 15:00 UTC. For the incremental refresh use T1 at 15:
 
 The two distinct fills cost $50 principal and $0.10 in fees. The observation fixture has no current market mark. Its order prices must never replace an independent valuation. Separately import 10 shares and 20 ETF units from a dated synthetic statement without acquisition cost. The quantities are known, the two cost bases are unresolved and the scope carries its own timestamp. In a separate negative test, provide an unsupported position and confirm incomplete aggregate coverage.
 
+### Handoff to [I03 · Portfolio management](03%20-%20Portfolio%20Management.md)
+
+Publish `observed-read-v1` with the coin ID `fixture:large-coin`, the distinct O1 hold, T1/T2 fee references, previous and current revision IDs, and feed boundaries. Supply the dated S1 statement separately. Preserve the difference between holdings-only and complete coverage. A synthetic scope may explicitly confirm zero debt and other charges. A missing feed cannot. Carry acquisition references, fee currency, balances, unresolved holds, effective and observed times, and any identified external movements through the public reader. Test these inputs without requesting prices. Supply the separate I03 `debt-v1` quantities and liability inputs without altering the spot example. I03 owns independent valuation marks.
+
 ## 6. Acceptance cases and demonstration
 
 | Case | Challenge | Expected evidence | Supports |
@@ -192,10 +220,10 @@ The two distinct fills cost $50 principal and $0.10 in fees. The observation fix
 **Owner walkthrough.** Open Account sources in the synthetic environment. Review the USD hold, inspect the statement preview and confirm it. Interrupt the ledger response and identify the last trustworthy timestamp. Resume, verify both fills and repeat the refresh. Switch to I01 paper A and confirm that its $12,000 never changed. Show how an absent credential or unknown product is reported.
 
 - [ ] Run I01 regression plus I02-T01 through I02-T09 with synthetic data. Record the reviewed revision and observed results.
-- [ ] Record I02-T10 separately. If blocked, preserve the verified fixture scope and leave private API coverage unverified. A permitted dated statement can independently support M1 for its covered scope.
+- [ ] Record I02-T10 separately. If blocked, preserve the verified fixture scope and leave private API coverage unverified. After clearance, a separately permitted dated statement can support M1 for its covered scope.
 - [ ] Confirm no order or funding operation, private data disclosure, unauthorized network call or cross-book effect.
 - [ ] Record actual impact, compatibility and rollback evidence. Investigate any change to I01 session or control behavior before close.
 - [ ] Give I03 the immutable snapshot, as-of and coverage fields, commitments, liability state, gaps, acquisition evidence and fixture versions. Supply the debt scenario in [the plan](00%20-%20Iteration%20Plan.md) separately.
-- [ ] Update [traceability](00%20-%20Requirements%20Traceability.md), `STATUS.md` and the upcoming I03 specification. Preserve unresolved D1 and D4 decisions.
+- [ ] Complete the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist). Reconcile I03 with actual inputs, detail I04 and advance the near-term table through I07. Update [traceability](00%20-%20Requirements%20Traceability.md) and `STATUS.md`. Preserve unresolved D1 and D4 decisions.
 
 [Return to the iteration plan](00%20-%20Iteration%20Plan.md) · [Review integration design](../design/10%20-%20Kraken%20Integration.md)

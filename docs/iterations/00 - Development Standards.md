@@ -1,6 +1,6 @@
 # AMI · Development standards
 
-**Development standards 0.8 · 30 December 2026** · [Plan](00%20-%20Iteration%20Plan.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [System architecture](../design/02%20-%20System%20Architecture.md) · [Security](../design/15%20-%20Security%20and%20Credential%20Management.md)
+**Development standards 0.9 · 30 December 2026** · [Plan](00%20-%20Iteration%20Plan.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [System architecture](../design/02%20-%20System%20Architecture.md) · [Security](../design/15%20-%20Security%20and%20Credential%20Management.md)
 
 These conventions apply from I01. Use the [runbook](../../README.md) for installation and the [status record](../../STATUS.md) for the verified scope of the current build.
 
@@ -167,5 +167,21 @@ Each check records the iteration and case IDs, build or Git revision, input fixt
 For a significant architectural change record the date, problem, alternatives, chosen approach, affected requirements and tests, limitations and reversal path. Update the affected designs or link an explicit superseding decision. Keep the historical interview intact.
 
 At close, append actual impact and evidence to the iteration assessment. Explain unplanned dependencies or contracts and verify the recovery procedure. Update `STATUS.md` with completed scope, verified commands, failing or blocked cases, unresolved decisions, latest reviewed checkpoint and next task. Make the status accurate enough for a new coding session to resume without relying on chat memory. Identify which of the [milestone exits](00%20-%20Iteration%20Plan.md) remain open.
+
+## 7. Rolling planning window checklist
+
+Use this checklist at every iteration boundary, including conditional acceptance. Count forward from the first unfinished iteration in the [iteration plan](00%20-%20Iteration%20Plan.md). After I01, the next five are I02–I06 and the next two are I02–I03. Near the end of the plan, cover only the iterations that remain.
+
+### When closing an iteration
+
+- [ ] **Handoff.** Compare delivered behavior and interfaces with what the next iteration assumes. Carry forward outstanding decisions, deferred work, acceptance conditions and restrictions.
+- [ ] **Whole project.** If scope, dependencies or milestones changed, update affected outcomes, prerequisites and demonstrations across the delivery sequence.
+- [ ] **Next five.** Advance the near-term work table by one iteration. Add the newly included iteration and confirm entry conditions, included and deferred work, and the handoff for each of the five.
+
+### Before starting the next implementation
+
+- [ ] **Next two.** Prepare the newly required detailed specification and review both against the latest handoff. Confirm mapped requirements, architectural impact, protected behavior, tests with expected results, owner demonstration and completion checklist.
+- [ ] **Current iteration.** Confirm prerequisites and order the implementation tasks for the first iteration in the window. Define expected evidence for each task. Keep tasks and evidence current as each independently testable change lands.
+- [ ] **Readiness.** Cross-check the plan, specifications, designs and [requirements traceability](00%20-%20Requirements%20Traceability.md). Record the window ranges, remaining gaps, authorized scope and next action in [STATUS.md](../../STATUS.md). If planning is incomplete, identify the missing work before declaring implementation ready.
 
 [Begin I01 · Application foundation](01%20-%20Application%20Foundation.md)
