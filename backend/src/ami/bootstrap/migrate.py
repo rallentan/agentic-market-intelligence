@@ -6,7 +6,7 @@ from ami.modules.portfolio.infrastructure import FIXTURES, Repository, seed
 
 from .cluster import ROOT
 
-VERSION = 5
+VERSION = 7
 
 
 def bootstrap(db, password, now):
@@ -30,7 +30,7 @@ def migrate(db, password, now):
     revisions = db.execute(
         "SELECT version FROM schema_revision JOIN control USING(deployment)"
     ).fetchall()
-    if len(revisions) != 1 or revisions[0]["version"] not in (1, 2, 3, 4, VERSION):
+    if len(revisions) != 1 or revisions[0]["version"] not in range(1, VERSION + 1):
         raise RuntimeError("Unverified installation. Restore required.")
     if revisions[0]["version"] == 1:
         db.execute((ROOT / "backend/migrations/002_remediation.sql").read_text(encoding="utf-8"))
@@ -41,10 +41,14 @@ def migrate(db, password, now):
                        legacy_gap_start=p.gap_start,legacy_gap_end=p.gap_end FROM pulse p""")
     if revisions[0]["version"] < 4:
         db.execute((ROOT / "backend/migrations/004_history.sql").read_text(encoding="utf-8"))
-    if revisions[0]["version"] < VERSION:
+    if revisions[0]["version"] < 5:
         db.execute(
             (ROOT / "backend/migrations/005_bootstrap_order.sql").read_text(encoding="utf-8")
         )
+    if revisions[0]["version"] < 6:
+        db.execute((ROOT / "backend/migrations/006_observation.sql").read_text(encoding="utf-8"))
+    if revisions[0]["version"] < VERSION:
+        db.execute((ROOT / "backend/migrations/007_intake.sql").read_text(encoding="utf-8"))
     if not db.execute(
         "SELECT 1 FROM control JOIN control_history USING(deployment,generation,stopped)"
     ).fetchone():

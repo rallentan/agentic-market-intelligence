@@ -17,7 +17,7 @@ Apply SOLID, KISS, YAGNI and DRY with judgment. Prefer composition, small interf
 
 ## Safety and verification
 
-- Keep I01 fixture-only. No real credentials, real account access, order transport, paid calls or Discord. Use isolated temporary PostgreSQL clusters in tests.
+- Keep the I01 and I02 fixture profiles offline. I02 uses recorded synthetic account data only. Respect [M0 exceptions](docs/Backlog.md) and keep I02-T10 blocked until separately cleared. No real credentials, real account access, order transport, paid calls or Discord. Use isolated temporary PostgreSQL clusters in tests.
 - Every migration needs an owner map and recovery evidence.
 - Use exact decimal values with units. Preserve missing data, versioned book scope and control generations. A stop and its receipt and audit commit together. Never reset an existing installation to clear.
 - Use only Windows PowerShell 5.1 (`powershell.exe`) and Google Chrome for Windows fixture verification. Follow the [verification frequency rules](docs/iterations/00%20-%20Development%20Standards.md#verification-frequency). One successful All run covers the final candidate. Avoid duplicate runs and skip application tests for documentation-only edits. Review the working tree for generated or sensitive data. Keep user files intact.

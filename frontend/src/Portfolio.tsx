@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { Bitcoin, Cpu, Layers, Clock3 } from "lucide-react";
 import { api, usePoll } from "./requests";
+import { AccountSources } from "./AccountSources";
 import { age, timestamp } from "./time";
 
 export type Context = {
+  mode: "paper" | "observation";
   book_id: string;
   version: number;
   csrf: string;
@@ -67,7 +69,7 @@ export function usePortfolio(
     },
   );
   useEffect(() => {
-    if (ctx) void snapshot.run();
+    if (ctx?.mode === "paper") void snapshot.run();
     return snapshot.cancel;
   }, [ctx]);
 
@@ -125,18 +127,20 @@ export function usePortfolio(
     if (!selection.current) void catalog.run();
   }
   function retry() {
-    if (ctx) void snapshot.run();
+    if (ctx?.mode === "paper") void snapshot.run();
     else refresh();
   }
-  return { ctx, data, changing, change, refresh, offline, retry };
+  return { ctx, data, changing, change, refresh, offline, retry, checkSession };
 }
 
 export function PortfolioPanel({
   portfolio,
   connected,
+  serverTime,
 }: {
   portfolio: ReturnType<typeof usePortfolio>;
   connected: boolean;
+  serverTime: number;
 }) {
   const { ctx, data, changing, change, retry } = portfolio;
   return (
@@ -148,7 +152,7 @@ export function PortfolioPanel({
         </div>
         {ctx && (
           <select
-            aria-label="Paper book"
+            aria-label="Paper book or synthetic observation"
             disabled={changing}
             value={ctx.book_id}
             onChange={(e) => change(e.target.value)}
@@ -161,6 +165,14 @@ export function PortfolioPanel({
           </select>
         )}
       </div>
+      {ctx?.mode === "observation" && !changing && (
+        <AccountSources
+          key={ctx.version}
+          serverTime={serverTime}
+          ctx={ctx}
+          checkSession={portfolio.checkSession}
+        />
+      )}
       {!ctx || data === null ? (
         <div className="error" role="alert">
           <b>Portfolio unavailable</b> {ctx && "Snapshot unavailable"}

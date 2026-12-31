@@ -1,16 +1,71 @@
 # AMI implementation status
 
-**30 December 2026 · M0 conditionally accepted · I02 ready for restricted development**
+**30 December 2026 · I02 Kraken integration · Remediation 02 · Synthetic scope**
+
+[Review 02](docs/reviews/02%20-%20Kraken%20Integration%20Review%202.md) resolved ten findings after [Remediation 01](docs/reviews/02%20-%20Kraken%20Integration%20Remediation%201.md). Codex implemented and self-reviewed [Remediation 02](docs/reviews/02%20-%20Kraken%20Integration%20Remediation%202.md) for the four remaining blockers and both new advisories. **Ready for independent regression verification.** No known synthetic blocker remains in self-review. Independent clearance, owner walkthrough, decision and reviewed checkpoint remain pending.
+
+**M0 remains conditionally accepted. M1 remains open. I02-T10 is blocked.** [B01–B04 and B06](docs/Backlog.md) retain their dispositions. B05 stays complete. Private comparison requires B01–B03, D4 rights and separate owner authorization. Only offline synthetic data and disposable installations were used. The owner's installation and real accounts remain untouched.
+
+## I02 verification
+
+[Specification 0.8 and impact](docs/iterations/02%20-%20Kraken%20Integration.md#remediation-02-implementation) · [Traceability](docs/iterations/00%20-%20Requirements%20Traceability.md#i02i06-planning-coverage) · [Owner walkthrough](README.md#replay-the-i02-account-example)
+
+**Actual impact.** B · Integrative, high regression risk, as assessed. Preserve tentative time observations through final session validation. Check statement receipts at their original base for both replay and recovery. Reconcile known principal against native order fulfillment, validate retained v1 terms independently of current eligibility and require recorded permission lists. Decimal balance comparisons tolerate equivalent scales. No schema, control path, dependency or paper contract change. Preserve uncertain evidence offline for forward repair.
+
+**Candidate.** Working tree over `0598c110edcfcfa3ccc21a2976f57b34da9d8b39`. The [Windows PowerShell fingerprint procedure](docs/reviews/02%20-%20Kraken%20Integration%20Remediation%202.md#verification-procedure) includes nine untracked inputs. SHA-256 for 64 files is `E5459811E239CA1BB742B74D1B641BED5359D87506AE7CB2BEE6D012CE458764`. The 200-case inventory hashes to `EBEAF4BA7B3936BD5352870B74B7AC19DEA19AFB22A46BCFB0890963F363EAEF`.
+
+**Handoff.** Windows PowerShell Desktop 5.1, offline npm, disposable PostgreSQL and Google Chrome. `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/Check.ps1 -Suite All`. **200 passed · exit 0** in 727.22 s elapsed, 719.00 s of pytest time. Fast 56, Integration 128, Chrome 16. Zero missing, extra, skipped or failed. Both fingerprints matched before and after. Confirmed shutdown and temporary cleanup. See the [execution record](docs/reviews/02%20-%20Kraken%20Integration%20Remediation%202.md#verification-results) for the local log identity and limitations. No independent restore freshness, interactive shutdown, second-device or private account assurance.
+
+### Remediation 01 · superseded by Review 02
+
+<details>
+<summary>Historical synthetic evidence for the 195-case build</summary>
+
+**Actual impact.** B · Integrative, high regression risk. Portfolio shares recorded reconciliation with read-only recovery. Market Data owns product terms and Operations binds resumes to one interrupted job. Account commands finish potentially blocking work before final session validation. Stop stays available during that work and localized source-rendering failures. [Schema 007](docs/design/11%20-%20Database%20and%20Data%20Structures.md#i02-fixture-storage) adds retained inputs and preserves paper and control history. Unbound 006 spot work requires offline forward repair. Persistent adoption was neither assumed nor inspected.
+
+**Candidate.** Working tree over `0598c110edcfcfa3ccc21a2976f57b34da9d8b39`. [Fingerprint procedure and inventory](docs/reviews/02%20-%20Kraken%20Integration%20Remediation%201.md#12-corrected-candidate-and-inventory) include nine untracked inputs. SHA-256 for 64 files under backend, frontend and scripts is `04B8BB980865C84403D77941808196A55BCA5450D07CD498D89951C3A3BA0A28`. The 195-case inventory hashes to `141449953FF86E26757C9E394B2CCF4FC11D2425B16AA2101D15FA1E4BEAC738`.
+
+**Handoff.** Windows PowerShell Desktop 5.1 with network-free npm settings, isolated PostgreSQL and Google Chrome. `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/Check.ps1 -Suite All`. **195 passed · exit 0** in 638.60 seconds elapsed, 631.88 seconds of pytest time. All 56 Fast, 123 Integration and 16 Browser IDs matched exactly, with zero missing, extra, failed or skipped. Formatting, lint, type checks and build passed. Both fingerprints matched before and after the single All run. PostgreSQL shutdown was confirmed with no new disposable directories remaining. See [commands, probe results and log identity](docs/reviews/02%20-%20Kraken%20Integration%20Remediation%201.md#9-regression-and-verification-evidence).
+
+Review 02 failed that build despite the passing inventory.
+
+</details>
+
+### Original I02 candidate · superseded by Review 01
+
+<details>
+<summary>Historical synthetic evidence for the 186-case build</summary>
+
+**Candidate.** Working tree based on `0598c11`. Windows PowerShell 5.1 [input fingerprint procedure](docs/reviews/01%20-%20Application%20Foundation%20Remediation%205.md#3-implementation-baseline-and-source-fingerprint) including untracked inputs. 63 files under backend, frontend and scripts. SHA-256 `A06525109128BF5B8816DAA7B0BE375B06E49004E51D7DEB1FDB44DA648FBEF7`. Inventory SHA-256 `5ECDA437C249497EA65DCDB795FD262B190B75F61129D6AACB31B8E4F4B63B06`.
+
+**Implementation checks.** Focused privilege, architecture, I01 reader, migration 005, reconciliation, Chrome walkthrough, rollback, interrupted page and Stop checks passed during development. Corrected a missing dictionary type annotation before handoff. No previous full-suite result was substituted for I02.
+
+**Handoff run.** Windows PowerShell 5.1, Python 3.14.6, disposable PostgreSQL, Google Chrome. `powershell.exe -NoProfile -NonInteractive -File ./scripts/Check.ps1 -Suite All` ran once. Ruff, mypy, Prettier, TypeScript and the build passed. **186 passed in 501.77 seconds of pytest time. Exit 0.** All 55 Fast, 116 Integration and 15 Browser IDs matched the mandatory inventory exactly, with zero missing, extra, failed or skipped. PostgreSQL shutdown and fixture cleanup completed. The input fingerprint matched before and after the run. Local output is in ignored `.tools/i02-handoff-1.txt`.
+
+| Case | Evidence on isolated synthetic data | Limit |
+| --- | --- | --- |
+| T01–T02 | Allowlisted reads, missing, excessive and unknown permissions, denied non-read method, distinct share and token, separate ETF and restricted products | Simulated capabilities only |
+| T03–T04 | 60 units, $3,000 settled and $2,800 free. Overlapping fills and fee entries result in 65 units, $2,949.90 settled and $2,749.90 free. | One fixed spot window and USD fees |
+| T05 | Interrupted ledger, rollback before page commit, injected failure after durable staging, replacement generation and repeat replay. Stopped-copy drill checks registered source links. | Does not resolve owner B01 or B03 |
+| T06–T08 | Conflicting aliases, unverified debt and unresolved commitment keep previous facts. Preview checked for context, expiry, competing publication, duplicate confirmation and reimport. Rejected malformed amounts, changed capability, repeated cursor, provider failure, exhausted rate retries and paid source. | Normalized example rows and simulated rate delays |
+| T09 | Replaced claimant rejected before and after winning publication, Stop during admission, paper books unaffected. Browser and test process local traffic checks. | No second-device isolation claim |
+| T10 | Blocked separately from mandatory inventory | No private coverage |
+
+**Additional contention probe.** In a separate disposable database, two simultaneous refresh POSTs with distinct command IDs waited behind a locked observation head. Observed both API waits in PostgreSQL. Stop completed while both were blocked. After release both returned one job ID. One worker pass produced revision 1. Previewing a synthetic commitments-only S2 without confirming left that revision unchanged. Paper A showed $12,000. Stopped drill and temporary cleanup passed.
+
+</details>
+
+## I01 checkpoint and conditional acceptance · historical evidence
 
 [Independent verification 06](docs/reviews/01%20-%20Application%20Foundation%20Regression%20Verification%206.md) passed R6-01. The [owner decision](docs/reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) closes M0 for sequencing. PostgreSQL logs showed shutdown despite three interactive errors and retained markers. No data loss was observed. Second-device isolation and independent restore comparison remain incomplete.
 
 **Implementation evidence.** The [focused case](backend/tests/test_integration.py#L2122) failed before correction and passed afterward. The 55 inputs including untracked files hash to `ADE00E2DAC2182AA327DD1B08CA1759470A905C1309EB10574E4AF9D5EFB88BA`. One `.\scripts\Check.ps1 -Suite All` run passed all 176 mandatory cases in 431.63 s (441.60 s wall time). Fast 54, Integration 108 and Chrome 14. Exit 0, zero missing, failed or skipped cases. PostgreSQL shutdown and temporary cleanup passed. See the [handoff evidence](docs/reviews/01%20-%20Application%20Foundation%20Remediation%206.md#handoff-evidence) for the inventory and environment.
 
-**Next.** Reviewed I01 checkpoint `cbd8f68dc92186c666e2da59de37f1ce565e3d9b` reproduces all 55 verified inputs. Begin [I02.1](docs/iterations/02%20-%20Kraken%20Integration.md#5-implementation-work-and-reference-data) by pinning paper reader and recovery examples, then verify an isolated upgrade from migration 005. Keep fixture tests offline. Only verified no-cost public data is eligible for separate external checks. Follow the [backlog](docs/Backlog.md) gates. No private account access, persistent operational deployment or live operations. Four advisories remain deferred.
+**Previous handoff.** Reviewed I01 checkpoint `cbd8f68dc92186c666e2da59de37f1ce565e3d9b` reproduces all 55 verified inputs. Begin [I02.1](docs/iterations/02%20-%20Kraken%20Integration.md#5-implementation-work-and-reference-data) by pinning paper reader and recovery examples, then verify an isolated upgrade from migration 005. Keep fixture tests offline. Only verified no-cost public data is eligible for separate external checks. Follow the [backlog](docs/Backlog.md) gates. No private account access, persistent operational deployment or live operations. Four advisories remain deferred.
 
 ## I01 planning handoff
 
-**30 December 2026 · Planning complete.** [Checklist](docs/iterations/00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) applied at conditional M0 acceptance. I02 implementation and tests have not started.
+**30 December 2026 · Planning complete.** [Checklist](docs/iterations/00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) applied at conditional M0 acceptance. Implementation had not started at that boundary.
 
 - [x] **Handoff.** Compared the reviewed paper reader, opening identities, audit and single-job recovery checks with [I02 compatibility requirements](docs/iterations/02%20-%20Kraken%20Integration.md#i01-compatibility-and-recovery). B05 closed. Carry B01–B04, B06 and the four deferred advisories.
 - [x] **Whole project.** Reviewed the [delivery sequence](docs/iterations/00%20-%20Iteration%20Plan.md#2-delivery-sequence). Dependencies and milestone outcomes remain unchanged. M1 requires permitted account evidence beyond fixtures.

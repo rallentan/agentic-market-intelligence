@@ -19,9 +19,14 @@ export async function request(
   const response = await fetch("/api/v1/" + path, {
     method,
     signal: cancel ? AbortSignal.any([cancel, timeout]) : timeout,
-    headers: csrf
-      ? { "X-AMI-CSRF": csrf, "Content-Type": "application/json" }
-      : {},
+    headers: {
+      ...(path === "context" || path === "context/book"
+        ? { "X-AMI-Observations": "fixture" }
+        : {}),
+      ...(csrf
+        ? { "X-AMI-CSRF": csrf, "Content-Type": "application/json" }
+        : {}),
+    },
     body: data === undefined ? undefined : JSON.stringify(data),
   });
   if (!response.ok) {

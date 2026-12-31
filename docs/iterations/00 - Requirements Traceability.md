@@ -1,6 +1,6 @@
 # AMI · Requirements traceability
 
-**Planning draft 0.7 · 30 December 2026** · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Requirements](../design/01%20-%20Software%20Requirements%20Specification.md) · [Acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md) · [Standards](00%20-%20Development%20Standards.md)
+**Planning draft 0.8 · 30 December 2026** · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Requirements](../design/01%20-%20Software%20Requirements%20Specification.md) · [Acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md) · [Standards](00%20-%20Development%20Standards.md)
 
 **Baseline.** All 36 requirements have planned work. The [first review](../reviews/01%20-%20Application%20Foundation%20Review.md) led to [remediation](../reviews/01%20-%20Application%20Foundation%20Remediation.md). [Review 02](../reviews/01%20-%20Application%20Foundation%20Review%202.md#i01-acceptance-cases) failed four of nine I01 cases despite the passing automated suite. [Review 03](../reviews/01%20-%20Application%20Foundation%20Review%201.md) also failed T02, T05, T06 and T08. [Review 04](../reviews/01%20-%20Application%20Foundation%20Review%204.md) failed T03, T06, T07 and T08. [M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) conditionally closes M0 for sequencing. Broader acceptance cases remain open. This register links design to evidence. Track results by scope. Early iterations supply partial evidence for several later requirements. A passing early test cannot close the entire requirement.
 
@@ -15,8 +15,8 @@
 
 | ID | Primary | Related | Design | Minimum observable evidence | Result |
 | --- | --- | --- | --- | --- | --- |
-| PF-01 | I03 | I01, I02, I05 | 06, 10, 11 | Reconcile the opening account, prior activity, debt and existing holds. Explain $11,500 net equity versus $2,800 available in the debt fixture. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
-| PF-02 | I02 | I01, I04, I23 | 09, 10, 15 | Keep Kraken exclusive. Verify research, visibility, eligibility and routing separately. An unverified share route cannot use a token substitute. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| PF-01 | I03 | I01, I02, I05 | 06, 10, 11 | Reconcile the opening account, prior activity, debt and existing holds. Explain $11,500 net equity versus $2,800 available in the debt fixture. | [I01 and I02 fixture evidence](../../STATUS.md) · Full case unrun |
+| PF-02 | I02 | I01, I04, I23 | 09, 10, 15 | Keep Kraken exclusive. Verify research, visibility, eligibility and routing separately. An unverified share route cannot use a token substitute. | [I01 and I02 fixture evidence](../../STATUS.md) · Full case unrun |
 | PF-03 | I04 | I02, I07 | 09, 10 | A stock, ETF and crypto holding appear. Discovery adds an eligible identity and keeps a restricted look-alike separate. | Unrun |
 | PF-04 | I11 | I09, I13, I15 | 04, 05, 08 | Reject scheduled dollar-cost averaging. A scheduled review may end without a purchase. Check product permissions independently. | Unrun |
 | PF-05 | I13 | I03, I12 | 06, 08 | Gains stay in the portfolio. Full cash is allowed without a compulsory reserve, recurring deposit or forced reinvestment. | Unrun |
@@ -84,12 +84,15 @@ Record results using the full local case ID, such as I02-T05, alongside each app
 
 ### I02–I06 planning coverage
 
-These mappings describe planned checks. Record execution separately. [M0 restrictions](../Backlog.md) remain in force.
+[Review 02](../reviews/02%20-%20Kraken%20Integration%20Review%202.md) resolved ten findings from [Review 01](../reviews/02%20-%20Kraken%20Integration%20Review%201.md) after [Remediation 01](../reviews/02%20-%20Kraken%20Integration%20Remediation%201.md). Four blockers remained partial. [Remediation 02](../reviews/02%20-%20Kraken%20Integration%20Remediation%202.md) maps the five new Integration cases to those blockers. See [execution evidence](../../STATUS.md#i02-verification). Independent regression verification and owner acceptance remain pending. Synthetic outcomes do not close system-level cases. [M0 restrictions](../Backlog.md) remain in force.
 
-| Local cases | Requirement contributions | State after I01 |
+| Local cases | Requirement contributions | Current evidence |
 | --- | --- | --- |
-| I02-T01–T04 | PF-01–PF-03, PF-07, AU-04, UX-03, OP-01 · access, product identity, opening quantities, fees | Unrun · synthetic |
-| I02-T05–T09 | PF-01, PF-03, PF-06, PF-07, MD-08, AU-04, RK-05, UX-01, UX-03, OP-01–OP-03 · recovery, coverage, imports, isolation and Stop | Unrun · synthetic |
+| I02-T01–T04 | PF-01–PF-03, PF-07, AU-04, UX-03, OP-01 · access, product identity, opening quantities, fees | Synthetic · R1-03–07 and R1-12 cover versioned source and product terms, historical purchases, fractional fills, fee identities and itemized holds |
+| I02-T05–T09 | PF-01, PF-03, PF-06, PF-07, MD-08, AU-04, RK-05, UX-01, UX-03, OP-01–OP-03 · recovery, coverage, imports, isolation and Stop | Synthetic · R1-01–03 and R1-05–12 cover stale consent, Stop progress, discrepancy details, opaque continuation, claim replacement and read-only replay. R1-13–14 cover registration and checkout evidence. |
+| I02-T01/T08 · R1-12, R2-01 | PF-02, OP-01, ARCH4 | `test_I02_R2_provider_inputs` checks permission structure before dependent reads and equivalent USD and unit scales. |
+| I02-T03/T04/T06 · R1-05 | PF-01, UX-03, ARCH6 | `test_I02_R2_order_principal` compares unique principal with native fulfillment and preserves the head on disagreement. |
+| I02-T05/T07/T09 · R1-02, R1-09 | PF-06, AU-04, OP-02, ARCH6 | `test_I02_R2_confirmation_clock`, `test_I02_R2_confirmation_replay` and `test_I02_R2_retained_binding` exercise time reversal, atomic refusal, duplicate receipts, retained terms and historical recovery. |
 | I02-T10 | PF-01, PF-02, OP-01 · dated private account comparison | Blocked · B01–B03, separate authorization and D4 evidence required |
 | I03-T01–T05, T10–T11 | PF-01 primary · equity, availability, coverage, publication and recovery. T05 also supports PF-05. | Unrun · synthetic |
 | I03-T06–T09, T12 | PF-07, MD-02, AU-02, MD-05, RK-01, UX-01 · basis, scenarios, exposure, flows and accessible display | Unrun · synthetic |

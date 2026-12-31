@@ -57,13 +57,19 @@ class Repository:
         )
         return cookie
 
-    def lock(self, cookie):
+    def lock(self, cookie, *, interim=None):
         row = self.db.execute(
             "SELECT * FROM owner_session WHERE token=%s FOR UPDATE", (digest(cookie),)
         ).fetchone()
         if not row:
             raise Refused("Sign in again", 401)
-        return Credential(Session(**row), self.clock)
+        guard = Credential(Session(**row), self.clock)
+        if interim is not None and interim.session.session_id == guard.session.session_id:
+            # A concurrent request may have advanced the stored maximum in the meantime.
+            guard.latest = max(guard.latest, interim.latest)
+            guard.blocked |= interim.blocked
+            guard.expired |= interim.expired
+        return guard
 
     def select(self, session, book):
         selected = self.db.execute(
@@ -91,7 +97,7 @@ class Repository:
 
 
 class Credential:
-    """Accumulate security observations while this transaction holds the session lock."""
+    """Accumulate time observations. Only the locked guard can authorize and persist."""
 
     def __init__(self, session, clock):
         self.session = session

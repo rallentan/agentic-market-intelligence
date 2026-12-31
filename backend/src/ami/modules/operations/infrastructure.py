@@ -1,4 +1,9 @@
 from datetime import timedelta
+from uuid import uuid4
+
+from psycopg.types.json import Jsonb
+
+from ami.shared import Refused
 
 DELAY = timedelta(seconds=15)
 LEASE = timedelta(seconds=30)
@@ -202,3 +207,124 @@ def verify_boundaries(pulse, history, legacy):
     for outcome in (pulse["failed_at"], pulse["last_success"]):
         if outcome is not None and not covered(outcome):
             raise RuntimeError("Job outside worker activity")
+
+
+class Refreshes:
+    def __init__(self, db, book):
+        self.db, self.book = db, book
+
+    def prior(self, s, key, terms):
+        row = self.db.execute("SELECT * FROM account_receipt WHERE id=%s", (key,)).fetchone()
+        if row and (row["session_id"], row["context_version"], row["terms"], row["book_id"]) != (
+            s.session_id,
+            s.version,
+            terms,
+            self.book,
+        ):
+            raise Refused("Command ID already used")
+        if (
+            not row
+            and terms.startswith("confirm:")
+            and self.db.execute("SELECT 1 FROM account_receipt WHERE terms=%s", (terms,)).fetchone()
+        ):
+            raise Refused("Preview already used")
+        return row["outcome"] if row else None
+
+    def record(self, s, key, terms, result, now):
+        self.db.execute(
+            "INSERT INTO account_receipt VALUES(%s,%s,%s,%s,%s,%s,%s)",
+            (key, self.book, s.session_id, s.version, terms, Jsonb(result), now),
+        )
+
+    def status(self, key=None):
+        row = self.db.execute(
+            """SELECT id,scenario,state,started,finished,reason,result,gap FROM refresh
+            WHERE book_id=%s AND (%s::uuid IS NULL OR id=%s) ORDER BY seq DESC LIMIT 1""",
+            (self.book, key, key),
+        ).fetchone()
+        if key and not row:
+            raise Refused("Unknown refresh")
+        return row
+
+    def admit(self, base, scenario, now, resume_id=None):
+        row = self.db.execute(
+            "SELECT * FROM refresh WHERE book_id=%s AND state IN ('queued','running','paused') FOR UPDATE",
+            (self.book,),
+        ).fetchone()
+        if scenario == "resume":
+            if (
+                not row
+                or resume_id != row["id"]
+                or row["scenario"] != "interrupt"
+                or row["generation"] < 1
+            ):
+                raise Refused("No matching interrupted refresh")
+            if row["state"] == "paused":
+                self.db.execute(
+                    "UPDATE refresh SET state='queued',reason=NULL WHERE id=%s", (row["id"],)
+                )
+            elif not self.db.execute(
+                "SELECT 1 FROM account_receipt WHERE terms=%s", (f"refresh:resume:{resume_id}",)
+            ).fetchone():
+                raise Refused("Refresh has not paused")
+            return {"job_id": str(row["id"])}
+        if row:
+            if row["scenario"] != scenario:
+                raise Refused("Another refresh is pending")
+            return {"job_id": str(row["id"])}
+        key = uuid4()
+        self.db.execute(
+            "INSERT INTO refresh(id,book_id,base,scenario,started,state) VALUES(%s,%s,%s,%s,%s,'queued')",
+            (key, self.book, base, scenario, now),
+        )
+        return {"job_id": str(key)}
+
+    def claim(self, now, worker):
+        return self.db.execute(
+            """UPDATE refresh SET state='running',generation=generation+1,claimant=%s,deadline=%s
+          WHERE book_id=%s AND (state='queued' OR (state='running' AND deadline<=%s)) RETURNING *""",
+            (worker, now + LEASE, self.book, now),
+        ).fetchone()
+
+    def validate(self, job, clock):
+        row = self.db.execute(
+            "SELECT * FROM refresh WHERE id=%s FOR UPDATE", (job["id"],)
+        ).fetchone()
+        if (
+            not row
+            or row["state"] != "running"
+            or any(
+                row[k] != job[k]
+                for k in ("book_id", "generation", "claimant", "scenario", "base", "deadline")
+            )
+            or not job["started"] <= clock() < row["deadline"]
+        ):
+            raise Refused("Refresh claim expired")
+
+    def finish(self, job, state, clock, result=None, reason=None, gap=None):
+        self.validate(job, clock)
+        self.db.execute(
+            """UPDATE refresh SET state=%s,result=%s,reason=%s,finished=%s,claimant=NULL,deadline=NULL,gap=%s WHERE id=%s""",
+            (
+                state,
+                result,
+                reason,
+                None if state == "paused" else clock(),
+                Jsonb(gap) if gap else None,
+                job["id"],
+            ),
+        )
+
+    def reserve(self, now):
+        # One simulated credential across restarted and replacement workers.
+        row = self.db.execute(
+            """INSERT INTO read_budget VALUES('recorded',1,%s,1)
+        ON CONFLICT(source) DO UPDATE SET nonce=read_budget.nonce+1,
+        used=CASE WHEN read_budget.window_start<=%s THEN 1 ELSE read_budget.used+1 END,
+        window_start=CASE WHEN read_budget.window_start<=%s THEN %s ELSE read_budget.window_start END
+        RETURNING used,nonce""",
+            (now, now - timedelta(minutes=1), now - timedelta(minutes=1), now),
+        ).fetchone()
+        if row["used"] > 180:
+            raise Refused("Recorded request budget exhausted")
+        return row["nonce"]

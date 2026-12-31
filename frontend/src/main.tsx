@@ -98,7 +98,7 @@ function Login({
         <form onSubmit={submit}>
           <small>LOCAL FIXTURE</small>
           <h1>Owner sign-in</h1>
-          <p>Open your private paper portfolio.</p>
+          <p>Open your synthetic portfolio.</p>
           <label htmlFor="password">Password</label>
           <div className="field">
             <LockKeyhole size={17} />
@@ -401,7 +401,11 @@ function Dashboard({
             </button>
           </div>
         )}
-        <PortfolioPanel portfolio={portfolio} connected={!!worker.health} />
+        <PortfolioPanel
+          portfolio={portfolio}
+          connected={!!worker.health}
+          serverTime={view.serverTime}
+        />
         <HealthPanel health={worker.health} verified={control?.verified_at} />
       </main>
       <dialog ref={modal} onCancel={() => dismiss()} aria-labelledby="release">
@@ -410,8 +414,9 @@ function Dashboard({
             <div className="terms">
               <h2 id="release">Release manual stop?</h2>
               <p>
-                Clear generation {preview.generation} across both paper books.
-                Other restrictions remain active. No submission adapter.
+                Clear generation {preview.generation} across the entire fixture
+                deployment. Other restrictions remain active. No submission
+                adapter.
               </p>
               <p>
                 Local deployment {preview.deployment}

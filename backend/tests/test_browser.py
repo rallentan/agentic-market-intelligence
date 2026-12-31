@@ -883,3 +883,139 @@ def test_R5_preview_elapsed(env):
         expect(page.get_by_role("dialog")).to_have_count(0)
         expect(page.get_by_role("status")).to_contain_text("Generation 1")
         browser.close()
+
+
+def test_I02_T02_T05_T07_T09(env):
+    from ami.bootstrap.refresh import run_refresh
+
+    port = free_port()
+    with sync_playwright() as pw, server(env, port):
+        browser = pw.chromium.launch(
+            channel="chrome", args=["--ignore-certificate-errors-spki-list=" + pin(env.home)]
+        )
+        page = browser.new_page()
+        page.set_default_timeout(12000)
+        origin = f"https://{HOST}:{port}"
+        calls = []
+        page.on("request", lambda req: calls.append(req.url))
+        page.goto(origin)
+        page.get_by_label("Password", exact=True).fill(env.password)
+
+        def click(name):
+            page.get_by_role("button", name=name, exact=True).click()
+
+        click("Sign in")
+        pick = page.get_by_label("Paper book")
+        pick.select_option(label="Synthetic observation")
+        panel = page.locator(".sources")
+        expect(panel).to_contain_text("No verified spot")
+
+        def refresh(name):
+            with page.expect_response(lambda r: r.url.endswith("/account/refresh")) as r:
+                click(name)
+            assert r.value.ok
+            run_refresh(env.worker)
+
+        refresh("Refresh spot")
+        expect(panel).to_contain_text("2800.00", timeout=12000)
+        click("Preview statement")
+        expect(panel).to_contain_text("2 missing acquisition costs")
+        click("Confirm import")
+        expect(panel).to_contain_text("Statement confirmed")
+        page.get_by_label("Recording").select_option("interrupt")
+        refresh("Refresh spot")
+        expect(panel).to_contain_text("previous verified spot", timeout=12000)
+        click("Stop automation")
+        expect(page.get_by_role("status")).to_contain_text("Automation stopped")
+        refresh("Resume refresh")
+        expect(panel).to_contain_text("2749.90", timeout=12000)
+        pick.select_option(label="Paper A")
+        expect(page.locator("strong")).to_have_text("$12,000.00")
+        expect(panel).to_have_count(0)
+        assert all(u.startswith(origin + "/") for u in calls)
+        browser.close()
+
+
+def test_I02_R1_consent_and_stop(env, signed):
+    from test_integration import account, enqueue, observed, process
+
+    ctx = observed(signed)
+    env.elapsed = mp.Value("i", 0)
+    port = free_port()
+    with sync_playwright() as pw, server(env, port):
+        browser = pw.chromium.launch(
+            channel="chrome", args=["--ignore-certificate-errors-spki-list=" + pin(env.home)]
+        )
+        page = browser.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.set_default_timeout(12000)
+        page.goto(f"https://{HOST}:{port}")
+
+        def press(label):
+            page.get_by_role("button", name=label, exact=True).press("Enter")
+
+        page.get_by_label("Password", exact=True).fill(env.password)
+        press("Sign in")
+        page.get_by_label("Paper book").select_option(label="Synthetic observation")
+        panel = page.locator(".sources")
+        confirm = page.get_by_role("button", name="Confirm import")
+        expect(panel).to_contain_text("No verified spot")
+        press("Preview statement")
+        expect(confirm).to_be_enabled()
+        enqueue(signed, ctx)
+        process(env)
+        expect(panel).to_contain_text("2800.00", timeout=12000)
+        expect(confirm).to_have_count(0)
+        expect(panel).to_contain_text("superseded")
+        panel.locator("summary").click()
+        expect(panel).to_contain_text("Eligibility synthetic")
+        expect(panel).to_contain_text("Route disabled")
+        page.evaluate("""() => {
+            const original=window.fetch;
+            window.arrived=new Promise(resolve=>{window.received=resolve});
+            window.fetch=async (...args)=>{
+                const response=await original(...args);
+                if(String(args[0]).endsWith('/account/import-preview')){
+                    window.fetch=original;
+                    await new Promise(resolve=>{window.deliver=resolve; window.received()});
+                }
+                return response;
+            };
+        }""")
+        press("Preview statement")
+        page.evaluate("window.arrived")
+        enqueue(signed, ctx)
+        process(env)
+        expect(panel).to_contain_text("2749.90", timeout=12000)
+        page.evaluate("window.deliver()")
+        expect(panel).to_contain_text("superseded")
+        expect(confirm).to_have_count(0)
+        press("Preview statement")
+        expect(confirm).to_be_enabled()
+        env.elapsed.value = 120
+        expect(panel).to_contain_text("expired", timeout=12000)
+        expect(confirm).to_have_count(0)
+        assert not account(signed, ctx)["statements"]
+        press("Preview statement")
+        press("Confirm import")
+        expect(panel).to_contain_text("Statement confirmed")
+        expect(panel).to_contain_text("Published")
+        with env.admin.open() as db:
+            db.execute(
+                """UPDATE observed_revision SET evidence=jsonb_set(evidence,'{as_of}','"20261221T150000-0600"') WHERE scope='statement'"""
+            )
+        expect(panel).to_contain_text("Unverified timestamp", timeout=12000)
+        assert not errors
+        with env.admin.open() as db:
+            db.execute(
+                """UPDATE observed_revision SET evidence=jsonb_set(evidence,'{rows}','null') WHERE scope='statement'"""
+            )
+        expect(panel).to_contain_text("Reselect the book", timeout=12000)
+        press("Stop automation")
+        expect(page.get_by_role("status")).to_contain_text("Automation stopped")
+        with env.admin.open() as db:
+            assert (
+                db.execute("SELECT generation FROM control_history").fetchone()["generation"] == 1
+            )
+        browser.close()

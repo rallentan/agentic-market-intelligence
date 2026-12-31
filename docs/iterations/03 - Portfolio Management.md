@@ -19,6 +19,21 @@ I03 owns the PF-01 calculation and display for reconciled cash, spot and convent
 
 [Open decisions](../design/01%20-%20Software%20Requirements%20Specification.md) D1 and D4 remain open. Use labeled fixture assumptions for mark eligibility, conversion, external flows and basis sources. Keep derivatives, shorts, margin and ambiguous collateral visible as exceptions. No unsupported sizing or verified aggregate across an unresolved material exposure.
 
+### I02 input mapping
+
+Read [ObservationStore.view](../../backend/src/ami/modules/portfolio/public.py) at the requested observation revision. Use the [I02 contract](02%20-%20Kraken%20Integration.md#remediation-01-implementation). Keep the following inputs separate.
+
+| Input | Interpretation for future valuation |
+| --- | --- |
+| `revision`, `history[].published`, `spot.as_of`, `boundaries`, `history_start`, `opening` | Choose only facts available at the cutoff. Statement effective time and publication time can differ. A missing spot record means no verified opening. |
+| `account`, `source_revision`, `instrument`, `pair`, `currency`, `fixture` | Retain the historical binding. A current listing supplies no historical price or authority. |
+| `cash`, `held`, `available`, `units`, `orders` | Exact strings. Orders are keyed by native ID. Their remaining USD matches the aggregate hold. O1 is an example. Subtract no additional hold from the supplied availability. |
+| `acquisitions`, `fills`, `fee_ref`, `fee_asset`, `at`, `observed_at` | Earlier acquisitions explain inventory already present. Incremental fills and their matched charges already affect cash. Keep missing cost and partial history explicit. |
+| `liabilities`, `unpaid_charges`, `receivables`, `external_movements`, `mark` | Recorded zeros and empty movement lists cover only this funded spot scope. Missing marks and statement bases stay unknown. |
+| `statements` and current `job.gap` | Keep statement scopes separate. The authorized sources API pairs historical facts with current job status. A later failure leaves dated amounts intact and can invalidate their use for current availability. Do not backdate that diagnostic. |
+
+Replay S1 independently of spot. The paper opening prices are outside both sources. For the aligned debt example use [debt-v1](../../backend/tests/debt-v1.json) with the I03 reference marks below. Its liabilities must never enter the recorded spot account.
+
 ## 2. Owner view and calculation rules
 
 Extend the [portfolio overview](../design/12%20-%20Dashboard%20and%20User%20Experience.md). Show mode, book, revision, cutoff in Central time, per-source dates, last verified result and current coverage. The owner can inspect each component and follow it back to the quantity, price, conversion, commitment or exception. A keyboard user can open and close those details and reach Stop. Keep historical results clearly dated when current inputs fail.

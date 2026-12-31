@@ -8,6 +8,7 @@ from ami.shared import Refused, utcnow
 from ami.workflows import Actions, context, snapshot
 
 from .cluster import Connection
+from .refresh import run_refresh
 
 
 def actions(db, clock):
@@ -120,8 +121,11 @@ class Queries:
                 raise Refused("Book context changed")
             return facts, observed
 
-    def context(self):
-        return self._read(lambda db, s: context(s, portfolio.Repository(db).list()), book=True)[0]
+    def context(self, include_observation=False):
+        return self._read(
+            lambda db, s: context(s, portfolio.Repository(db).list(), include_observation),
+            book=True,
+        )[0]
 
     def portfolio(self, book_id, snapshot_id):
         return self._read(
@@ -151,9 +155,9 @@ def sign_in(config, clock, password, previous):
         return cookie, result
 
 
-def switch_book(config, clock, cookie, csrf, book, version):
+def switch_book(config, clock, cookie, csrf, book, version, include_observation=False):
     def select(work, session, choices):
-        return work.switch(session, book, version, choices)
+        return work.switch(session, book, version, choices, include_observation)
 
     with config.open(True) as db:
         guarded(db, clock, cookie, csrf, lambda *_: None)
@@ -174,6 +178,7 @@ def worker(config, stop):
     while not stop.is_set():
         try:
             tick(config, started)
+            run_refresh(config)
         except Exception:  # noqa: BLE001 - report unavailability without disclosing underlying errors
             print("Heartbeat unavailable. Retrying.", flush=True)
         stop.wait(5)

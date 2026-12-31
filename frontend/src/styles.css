@@ -564,3 +564,46 @@ dialog[open] {
     margin: 6px 0;
   }
 }
+
+.sources {
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+.sources > p {
+  padding: 0 24px 10px;
+}
+.sources .title {
+  flex-wrap: wrap;
+  border-bottom: 1px solid #dee4eb;
+}
+.sourceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 30px;
+  padding: 0 24px 16px;
+}
+.sourceGrid p,
+.sourceGrid details {
+  margin: 12px 0;
+  color: #475e72;
+}
+.sourceGrid dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #e5ebef;
+}
+.sourceGrid dd {
+  font-weight: 600;
+}
+.sourceTools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.sourceGrid summary {
+  cursor: pointer;
+  color: #08775e;
+  font-weight: 600;
+}

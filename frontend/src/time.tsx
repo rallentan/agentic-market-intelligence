@@ -12,6 +12,8 @@ const central = (s: string) =>
   });
 export function timestamp(s: string) {
   const instant = new Date(s);
+  if (!Number.isFinite(instant.getTime()))
+    return <span>Unverified timestamp</span>;
   const zone = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Chicago",
     timeZoneName: "longOffset",
@@ -27,6 +29,7 @@ export function timestamp(s: string) {
 }
 export function age(s: string) {
   const sec = Math.floor((Date.now() - Date.parse(s)) / 1000);
+  if (!Number.isFinite(sec)) return "Age unknown";
   if (sec < 0) return "Ahead of local clock";
   return sec < 60
     ? sec + "s ago"

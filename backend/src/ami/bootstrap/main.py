@@ -52,12 +52,12 @@ def private_stage(home, prefix):
 
 
 def stage_upgrade(home):
-    """Upgrade a stopped revision 1, 2, 3 or 4 only on a private sibling."""
+    """Upgrade a supported stopped revision only on a private sibling."""
     pid = home / "data/postmaster.pid"
     legacy = (home / "postgres").is_file()
     protected = (home / "postgres.dpapi").is_file()
     if pid.exists() or (home / "shutdown.pending").exists() or legacy == protected:
-        raise RuntimeError("Expected a stopped revision 1, 2, 3 or 4 installation")
+        raise RuntimeError("Expected a supported stopped installation")
     stage = private_stage(home, "upgrade-")
     copytree(home / "data", stage / "data")
     if pid.exists():
@@ -70,8 +70,10 @@ def stage_upgrade(home):
     issue(stage)
     with running(stage) as admin, admin.open() as db:
         revisions = db.execute("SELECT version FROM schema_revision").fetchall()
-        if len(revisions) != 1 or revisions[0]["version"] not in ((1,) if legacy else (2, 3, 4)):
-            raise RuntimeError("Expected matching revision 1, 2, 3 or 4")
+        if len(revisions) != 1 or revisions[0]["version"] not in (
+            (1,) if legacy else range(2, VERSION)
+        ):
+            raise RuntimeError("Expected a supported older revision")
         migrate(db, None, utcnow())
         for role in ROLES:
             db.execute(

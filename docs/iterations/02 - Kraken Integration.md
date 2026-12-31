@@ -1,6 +1,6 @@
 # I02 · Kraken integration
 
-**Implementation specification 0.5 · 30 December 2026** · Ready for restricted development · [Plan](00%20-%20Iteration%20Plan.md) · [Standards](00%20-%20Development%20Standards.md) · [Prerequisite · I01](01%20-%20Application%20Foundation.md)
+**Implementation specification 0.8 · 30 December 2026** · Synthetic Remediation 02 · [Plan](00%20-%20Iteration%20Plan.md) · [Standards](00%20-%20Development%20Standards.md) · [Prerequisite · I01](01%20-%20Application%20Foundation.md)
 
 **Owner outcome.** Open an observation view, see what Kraken reports, distinguish cash from commitments and identify which products or time periods need more evidence. If a refresh fails, the owner can still see the last verified state, its age and the cause of the gap.
 
@@ -25,7 +25,7 @@ The existing account is already invested. Never seed a real book from the estima
 
 ### Architectural impact assessment
 
-**B · Integrative · Medium regression risk for the fixture path.** I02 connects a new source to an existing portfolio reader. A release that includes real observation capability requires high-risk review of credential handling and access enforcement. A change to session authority, stop semantics or the meaning of settled cash would require a new foundational assessment. Follow the [ownership map](../design/24%20-%20Domain%20Model%20and%20Bounded%20Contexts.md), [module interfaces](../design/25%20-%20Module%20Dependencies%20and%20Interfaces.md) and [commit boundaries](../design/26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md).
+**Initial assessment · B · Integrative · Medium regression risk for the fixture path.** I02 connects a new source to an existing portfolio reader. A release that includes real observation capability requires high-risk review of credential handling and access enforcement. A change to session authority, stop semantics or the meaning of settled cash would require a new foundational assessment. Follow the [ownership map](../design/24%20-%20Domain%20Model%20and%20Bounded%20Contexts.md), [module interfaces](../design/25%20-%20Module%20Dependencies%20and%20Interfaces.md) and [commit boundaries](../design/26%20-%20Event%20Architecture%20and%20Transaction%20Boundaries.md).
 
 | Field | Expected impact |
 | --- | --- |
@@ -35,7 +35,7 @@ The existing account is already invested. Never seed a real book from the estima
 | New interfaces | Product discovery and capability lookup, `AccountObservationReader`, statement preview and confirmation, and explicit refresh and status operations. Unknown access blocks the affected read. Interrupted publication leaves the verified revision intact. |
 | Changed interfaces | Extend the snapshot view with coverage, commitments and acquisition gaps. Keep I01 response semantics for paper books. A query never triggers a private read. Preserve unknown values and test the prior client. |
 | Database migrations | Market data owns product IDs, aliases and capabilities. Portfolio owns staged pages, private checkpoints, observed commitments, source aliases, imports, revisions and gaps. Operations owns refresh leases and receipts. Upgrade an I01 copy and verify both books and the control generation. |
-| Dependencies | Permit `portfolio` application code to use `market_data.public`. Bind a narrow HTTP transport and statement parser at startup. Record and lock any additional dependencies after reviewing the actual need. |
+| Dependencies | Permit `portfolio` application code to use `market_data.public`. Bind the recorded read adapter and normalized statement parser in bootstrap. Record and lock any additional dependencies after reviewing the actual need. |
 | External effects | Recorded transport only in fixtures. In the separately configured observation profile, use authorized, verified no-cost reads only until spending controls exist. No trading, transfers or notification delivery. |
 | Concurrent operations | A replaced worker cannot publish. Validate the current claim under lock before a conditional update of the expected book revision. Reject stale candidates without changing verified balances. Test both takeover orders in I02-T09 under [design 28](../design/28%20-%20Concurrency%20and%20Consistency%20Strategy.md#6-required-evidence-for-a-changed-workflow). |
 | Regression suite | Include the automated coverage of all nine I01 cases in the single handoff run alongside [architecture checks](../design/27%20-%20Architecture%20Governance%20and%20Complexity%20Management.md). Exercise I02-T01–T09 with recorded responses. Track the separately authorized I02-T10 independently. |
@@ -61,7 +61,58 @@ Follow [design 28](../design/28%20-%20Concurrency%20and%20Consistency%20Strategy
 | Refresh takeover versus publication | Serialize publication on the book guard, then claim, then scoped revision. Recheck capability, unexpired claim generation and base revision under lock. A takeover never takes these locks in reverse. | T05 interrupts either side of a page commit. T09 replaces a paused claimant. Reject both stale completion orders and preserve the last verified state. |
 | Statement confirmation versus another import or refresh | Use the same book guard before the preview and revision. Recheck owner context, expiry and base before consuming the preview. Commit receipt and import together. | T07 races confirmation against a competing publication in both orders. Reject stale consent. An identical authorized retry returns the original receipt without another posting. |
 
-**Actual impact** remains pending implementation and independent review. Record the observed dependency, schema and permission changes, regression evidence, blocked checks and remaining risk here at close.
+### Actual impact · 30 December 2026
+
+The following initial candidate was superseded by [Remediation 01](#remediation-01-implementation).
+
+**B · Integrative, medium fixture risk.** One modular monolith, one PostgreSQL deployment and the existing web and worker entry points. No dependency or toolchain changes. The only new direct peer import is Portfolio application → Market data public catalogue. [Workflows](../../backend/src/ami/workflows.py) compose Portfolio and Operations contracts. Bootstrap binds an in-memory recording, database adapters, request guards and worker transactions. No financial posting, control authority or real credential handling was added.
+
+- [Migration 006 and ownership](../design/11%20-%20Database%20and%20Data%20Structures.md#i02-fixture-storage) preserve paper opening identity and the v1 reader. A request header opts the dashboard into the observation choice. The default paper context remains compatible with the saved caller. The account panel has its own polling, feedback and confirmation state.
+- [Refresh processing](../../backend/src/ami/bootstrap/refresh.py) takes a generation-specific claim, stages each recorded feed with its cursor, then publishes only after comparison. API mutations lock the observation head and outstanding work before final session validation. The refresh outcome, new revision and head commit together. A failed worker cannot update the replacement claim. Recover using a stopped copy and the revision 006 build. To withhold intake, run web-only and avoid issuing new work. Keep any incompatible database offline. Do not downgrade in place.
+- **Fixture limits.** All product IDs, rights, provider responses and fees are examples. No real HTTP adapter, account credentials, arbitrary broker files, real cost, network timing or external entitlement checks. The recorded rate scenario tracks bounded delays without sleeping. Publication supports one fixed spot history and a distinct dated statement per scope. Ambiguous changes require review. A holdings statement establishes no availability. Exposure and gains belong to I03.
+- **Initial evidence.** See [Review 01](../reviews/02%20-%20Kraken%20Integration%20Review%201.md) for results and exceptions. The walkthrough in the [runbook](../../README.md#replay-the-i02-account-example) still requires owner observation.
+
+### Remediation 01 · pre-implementation assessment · 30 December 2026
+
+[Review 01](../reviews/02%20-%20Kraken%20Integration%20Review%201.md) failed the 63-input A0652510 candidate. **B · Integrative, high regression risk.** New recorded evidence and product fields are additive. Connecting intake, continuation, confirmation and recovery is integrative. Emergency Stop progress, the meaning of money and the shared session and control protocols are foundational guarantees to preserve. Changing any of those guarantees requires reassessment. Keep the current owners, sole Portfolio → Market Data public edge, one worker, one database and current tools. No changes to the I01 caller contract or real access.
+
+| Root cause and owners | Planned decision, competing operations and failure | Regression evidence |
+| --- | --- | --- |
+| 01, 02, 11 · Dashboard and Portfolio accept different time formats. Account work waits inside Identity's guard. | Validate one offset-bearing date format. Isolate source rendering. Use the existing revision poll and deadline observations. Resolve account work tentatively under head → active job before the final session lock. Recheck session, context, base and deadline before commit. Roll back stale work and preserve observed invalidation. | Delayed preview, changed revision and invalid stored date in Chrome. Stop must commit while confirmation waits. Switch, strict expiry, duplicate and valid adjacent confirmation. |
+| 03–07, 12 · Recording outputs, product terms and financial decisions are mixed. | Market Data owns typed product terms. Normalize the small recorded response envelope at the adapter. Pin verified scope and fixed query before staging. Portfolio reconciles identities, cash, native units, holds, charges and provenance once. Under head → current claim → catalogue check current terms and base before atomic publication. Keep all provider reads outside writes. | Contradictory and fractional variants, changed source across claims and at publication, malformed time, denied products, multiple orders and provider errors. Preserve the prior revision on failure. |
+| 08–10 · Cursor sort, unbound resume and structural-only recovery omit essential evidence. | Operations uses the existing head and active-job uniqueness to bind continuations to one paused job. Portfolio follows opaque links under the current generation with bounded restart. Use the same deterministic replay on a read-only copy. Reject ambiguous chains or inconsistent receipts and economics. | Two waiting resumes, takeover, cursor expiry, unordered links, damaged and intact stopped copies, fresh and staged upgrades. |
+| 13–14 · Handoff safeguards | Extend the existing case linkage and match checkout bytes without revising the I01 checkpoint. | Compare mandatory inventory, checkout attributes, protected cases and final fingerprints. |
+
+**Storage and reversal.** 006 was used on disposable installations. No persistent adoption is documented. Do not inspect the owner's installation. Preserve 006, add a versioned migration with the owner map and refuse unverifiable earlier spot evidence on the staged copy. Preserve the original, all receipts, paper openings, control and worker history. Keep uncertain copies stopped for forward repair, without downgrade or reseeding. Reuse Review 01's direct reproductions. Run focused checks and one successful final All. Keep M0 exceptions, T10 and M1 unchanged.
+
+### Remediation 01 implementation
+
+**B · Integrative, high risk, as assessed.** The [remediation record](../reviews/02%20-%20Kraken%20Integration%20Remediation%201.md) maps all findings and commands. The modular monolith, owners, dependency graph, processes, I01 paper contract and control authority remain unchanged. [007](../design/11%20-%20Database%20and%20Data%20Structures.md#i02-fixture-storage) adds one worker-only input table, product and gap fields, a protected product read and a restart discriminator. Use stopped disposable copies and matching binaries. Refuse incompatible 006 spot evidence and preserve it for forward repair. Withhold the worker and new intake to isolate a fault.
+
+- **Consent.** Authorize the request, release the short session guard and resolve account work under the head. The import, revision and receipt are tentative until the same authenticated session, CSRF, book, version and exclusive deadline pass the final check. Stop can commit while account reads or writes wait. Denial rolls back the tentative change. A consumed command ID with identical authorized terms returns its existing result.
+- **Source and comparison.** The [recorded adapter](../../backend/src/ami/modules/portfolio/infrastructure.py) maps closed reads to synthetic requests and validates error envelopes. [Market Data](../../backend/src/ami/modules/market_data/public.py) supplies product and account terms. [Portfolio](../../backend/src/ami/modules/portfolio/application.py) consumes normalized evidence and follows each feed's links. For this recording a changed closing observation or changed query requires a fresh comparison. No automatic moving window or live call. A missing order, financing detail or ambiguous movement keeps the prior dated revision. Job diagnostics can identify the affected order, asset, amount and status.
+- **Serialization.** Admission and equivalent resumes use head → pending job → final session. Staging locks the current claim before the page write. Publication uses head → claim → shared product row and checks base, claimant, lease, generation and terms. Another claim cannot publish from a stale generation. Failed comparisons never advance the head. [Recovery](../../backend/src/ami/bootstrap/recovery.py) uses the same page walk and financial comparison on retained inputs.
+- **Historical verification.** The 195 cases passed on the Remediation 01 candidate. [Review 02](../reviews/02%20-%20Kraken%20Integration%20Review%202.md) then found the four remaining blockers below.
+
+### Remediation 02 · pre-implementation assessment · 30 December 2026
+
+[Review 02](../reviews/02%20-%20Kraken%20Integration%20Review%202.md) found four partial corrections on 04B8BB98. **B · Integrative, high regression risk.** Preserve the ten resolved findings, paper v1, Stop, public module graph, schema 007, grants and existing session and claim protocols. No new process, lock or financial authority.
+
+- **T07/T09, ARCH6.** Identity and account bootstrap must retain the effects of tentative confirmation times through the final guarded decision. Keep head → tentative work → session order. Roll back invalid imports and receipts together. Exercise reversal at expiry, valid adjacent consent, retries and Stop during a wait.
+- **T01–T06/T08, ARCH4.** Validate permission lists in the recording adapter before dependent reads. Portfolio compares typed decimal balances, matches known principal by native order and validates normalized inputs for both publication and recovery. Preserve the previous revision on contradiction. Exercise partial fulfillment, duplicates, gaps, malformed rights, equivalent scales, damaged bindings and subsequent catalogue restrictions.
+- **T05/T07, ARCH3/6.** Check Operations confirmation receipts against Portfolio previews and revisions in both recovery and authorized replay, including no-change outcomes. Preserve legitimate historical results after the head advances. Exercise intact, corrupted and restored evidence.
+
+Run focused checks then one final All. On uncertainty withhold intake and the worker, keep the original and evidence offline for forward repair and preserve control history. No downgrade or reseed. M0 restrictions and blocked T10 continue.
+
+### Remediation 02 implementation
+
+**B · Integrative, high regression risk, as assessed.** Codex implemented and self-reviewed the [four corrections](../reviews/02%20-%20Kraken%20Integration%20Remediation%202.md). Existing module owners, public peer direction, worker, schema 007, control path and paper v1 remain. Identity's optional merge preserves earlier callers. No migration or change to persistent authority.
+
+- **Confirmation.** Keep the effects of the existing publication and receipt samples through the final session check. For a new publication require issue ≤ publication ≤ receipt ≤ final observation < expiry. On reversal reject consent and preserve Identity's invalidation. Stop remains independent of tentative statement work. Check each receipt against its preview and exact result on command replay and recovery. Duplicate statements must already exist at the preview base. Return that base on an authorized retry even after later publications.
+- **Recording.** Require a list of supported permission strings. Compare common cash and unit values at validated decimal precision. The recorded v1 instrument and pair terms apply to historical comparisons. The worker also checks current eligibility before collecting and publishing. A later restriction leaves valid history intact.
+- **Orders.** Compare each open USD order with unique principal by native reference. Known purchases give a minimum where earlier activity is missing. For an order already observed, the change in fulfillment must equal new principal over the verified interval. Fees remain separate. A contradiction retains the prior revision and a scoped gap.
+
+**Verification.** Codex self-review. One Windows PowerShell 5.1 `./scripts/Check.ps1 -Suite All` run passed 200 mandatory cases, exit 0, including isolated PostgreSQL cleanup. See [current verification](../../STATUS.md#i02-verification) for candidate identity and limits. No known synthetic blocker remains in self-review. Independent regression verification, owner walkthrough and acceptance remain pending. T10 stays blocked. No real entitlement or independent backup freshness was verified.
 
 ## 2. What the owner sees
 
@@ -116,12 +167,12 @@ Use immutable inputs for each refresh. Extend the I01 records through versioned 
 
 ### Owner commands
 
-Extend I01’s authenticated API under `/api/v1`. Resolve the book from the authorized session. Require the expected context version on each command. Reject paper targets, changed or expired previews and stale contexts before creating work.
+Extend I01’s authenticated API under `/api/v1`. Supply `X-AMI-Observations: fixture` on the context query and switch for the full selector. Use the returned observation book ID and context version in account commands. GETs require `version`. Sources also accepts a historical `revision` for published facts. Job status is current. Refresh and confirmation require a UUID `command_id`. Only `scenario=resume` requires and accepts `resume_id`, the UUID of the interrupted job. Distinct equivalent pending commands receive separate receipts for that same job. An unrelated ID or a new resume after completion is refused. The only selectable recording scenarios are the closed set in [the request model](../../backend/src/ami/bootstrap/account.py). Resolve the book from the authorized session. Require the expected context version on each command. Reject paper targets, changed or expired previews and stale contexts before creating work.
 
 | Operation | Result |
 | --- | --- |
 | `GET /account/sources` | Capabilities, current coverage, published revision and gaps for the selected account |
-| `POST /account/refresh` | Validate source scope, permission and cost eligibility. Return a job ID for the selected observation book. |
+| `POST /account/refresh` | Admit authorized work for the selected book and return a job ID. The worker checks recorded scope, permissions and cost before collecting balances. |
 | `GET /account/refresh/{id}` | Authorize the original account and report progress, failure reason or verified revision. Never return private request payloads. |
 | `POST /account/import-preview` | Validate a bounded statement and display the scope, candidate changes, omissions and errors. No ledger mutation. |
 | `POST /account/import-confirm` | Consume a one-use preview and recheck its base revision in the same transaction as the import. An identical command retry returns the original result. |
@@ -139,11 +190,13 @@ Extend I01’s authenticated API under `/api/v1`. Resolve the book from the auth
 
 ### Statement path
 
+**Source times.** Use an actual calendar instant in extended form `YYYY-MM-DDTHH:mm:ss`, optionally followed by one to six fractional digits and always by `Z` or a signed `HH:MM` offset. Compare instants in UTC. Keep the original offset and precision in evidence and the HTML time value. The Central and UTC displays use browser precision. Report a malformed input by line and field. Isolate bad stored data to the sources panel. Preview eligibility ends at the earlier of issuance plus two minutes and session expiry. Discard superseded and late reviews using the observed revision, server times and elapsed request time. Server checks remain authoritative.
+
 Accept a versioned, documented import layout with stable source identifiers and explicit product scope. Map supported broker exports through a preview. Show unmapped columns and excluded rows. Reject ambiguous dates, duplicate conflicting identities, unsupported number formats, missing units or wrong accounts before publication. A malformed row blocks its declared import scope. Present invalid fields and line numbers without echoing confidential content. Preserve permitted normalized evidence and source references. Keep raw documents out of the repository, model prompts and notifications.
 
 Store the statement's effective date separately from the import date. Do not infer a sale from a missing symbol in a partial statement. A newer snapshot for one scope cannot erase another scope. Resolve API and statement overlaps by the verified coverage boundary and [event identity rules](../design/19%20-%20Tax%20and%20Financial%20Reporting.md). Keep unresolved differences visible. Reimporting the same statement is idempotent.
 
-**Holdings example.** These are normalized preview rows in AMI's proposed import format. A parser for a particular broker export must map the original columns and verify the account separately. The scope is holdings only. The absence of commitments in this example proves nothing about open orders.
+**Holdings example.** The offline API accepts normalized JSON rows using the columns shown below, all as strings. Bind them to `account=synthetic-securities`. Use a single statement S1 or S2, one scope (holdings or commitments) and 1–100 rows. The dashboard supplies S1 internally. Confirmation carries the preview UUID and `confirm=import`. No raw file upload is provided. These are normalized preview rows in AMI's proposed import format. A parser for a particular broker export must map the original columns and verify the account separately. The scope is holdings only. The absence of commitments in this example proves nothing about open orders.
 
 ```csv
 version,statement_id,source_row,as_of,scope,kind,instrument_id,units,basis_usd
@@ -196,7 +249,7 @@ The two distinct fills cost $50 principal and $0.10 in fees. The observation fix
 
 ### Handoff to [I03 · Portfolio management](03%20-%20Portfolio%20Management.md)
 
-Publish `observed-read-v1` with the coin ID `fixture:large-coin`, the distinct O1 hold, T1/T2 fee references, previous and current revision IDs, and feed boundaries. Supply the dated S1 statement separately. Preserve the difference between holdings-only and complete coverage. A synthetic scope may explicitly confirm zero debt and other charges. A missing feed cannot. Carry acquisition references, fee currency, balances, unresolved holds, effective and observed times, and any identified external movements through the public reader. Test these inputs without requesting prices. Supply the separate I03 `debt-v1` quantities and liability inputs without altering the spot example. I03 owns independent valuation marks.
+Use the [input mapping](03%20-%20Portfolio%20Management.md#i02-input-mapping) for the corrected synthetic contract. Publish `observed-read-v1` with the coin ID `fixture:large-coin`, the distinct O1 hold, T1/T2 fee references, previous and current revision IDs, and feed boundaries. Supply the dated S1 statement separately. Preserve the difference between holdings-only and complete coverage. A synthetic scope may explicitly confirm zero debt and other charges. A missing feed cannot. Carry acquisition references, fee currency, balances, unresolved holds, effective and observed times, and any identified external movements through the public reader. Test these inputs without requesting prices. Supply the separate I03 `debt-v1` quantities and liability inputs without altering the spot example. I03 owns independent valuation marks.
 
 ## 6. Acceptance cases and demonstration
 
@@ -219,11 +272,14 @@ Publish `observed-read-v1` with the coin ID `fixture:large-coin`, the distinct O
 
 **Owner walkthrough.** Open Account sources in the synthetic environment. Review the USD hold, inspect the statement preview and confirm it. Interrupt the ledger response and identify the last trustworthy timestamp. Resume, verify both fills and repeat the refresh. Switch to I01 paper A and confirm that its $12,000 never changed. Show how an absent credential or unknown product is reported.
 
-- [ ] Run I01 regression plus I02-T01 through I02-T09 with synthetic data. Record the reviewed revision and observed results.
-- [ ] Record I02-T10 separately. If blocked, preserve the verified fixture scope and leave private API coverage unverified. After clearance, a separately permitted dated statement can support M1 for its covered scope.
-- [ ] Confirm no order or funding operation, private data disclosure, unauthorized network call or cross-book effect.
-- [ ] Record actual impact, compatibility and rollback evidence. Investigate any change to I01 session or control behavior before close.
-- [ ] Give I03 the immutable snapshot, as-of and coverage fields, commitments, liability state, gaps, acquisition evidence and fixture versions. Supply the debt scenario in [the plan](00%20-%20Iteration%20Plan.md) separately.
+- [x] Run I01 regression plus I02-T01 through I02-T09 with synthetic data. Record the [candidate and observed results](../../STATUS.md#i02-verification).
+- [x] Record [Independent Review 01](../reviews/02%20-%20Kraken%20Integration%20Review%201.md) and [Remediation 01](../reviews/02%20-%20Kraken%20Integration%20Remediation%201.md).
+- [x] Record [Focused Independent Review 02](../reviews/02%20-%20Kraken%20Integration%20Review%202.md) and [Remediation 02](../reviews/02%20-%20Kraken%20Integration%20Remediation%202.md).
+- [ ] Record independent regression verification, owner walkthrough, decision and reviewed Git revision.
+- [x] Record I02-T10 separately. **Blocked under M0.** If blocked, preserve the verified fixture scope and leave private API coverage unverified. After clearance, a separately permitted dated statement can support M1 for its covered scope.
+- [x] Check the assembled fixture for excluded operations, disclosure, unauthorized network calls and cross-book effects. Evidence applies only to exercised cases.
+- [x] Record actual impact, compatibility and rollback evidence. Investigate any change to I01 session or control behavior before close.
+- [x] Give I03 the immutable snapshot, as-of and coverage fields, commitments, liability state, gaps, acquisition evidence and fixture versions. Use the separate [debt-v1 input](../../backend/tests/debt-v1.json).
 - [ ] Complete the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist). Reconcile I03 with actual inputs, detail I04 and advance the near-term table through I07. Update [traceability](00%20-%20Requirements%20Traceability.md) and `STATUS.md`. Preserve unresolved D1 and D4 decisions.
 
 [Return to the iteration plan](00%20-%20Iteration%20Plan.md) · [Review integration design](../design/10%20-%20Kraken%20Integration.md)

@@ -128,16 +128,25 @@ export function reduceControl(s: Control, a: Action): Control {
       )
         return unknown(s, "Checking Stop status.", true);
       const p = a.value;
-      // Charge elapsed time against the original lifetime. The final server
-      // check has already accounted for waits between issuance and verification.
-      const expiry = Date.parse(p.expires);
-      const until = Math.min(
-        a.began + (expiry - Date.parse(a.issued)),
-        a.now + (expiry - Date.parse(p.verified_at)),
-      );
+      const until = previewDeadline(p, a.issued, a.began, a.now);
       if (!Number.isFinite(until) || until <= a.now)
         return dismiss(s, "Release preview expired. Review again.");
       return observe({ ...s, preview: p, pending: null, until }, p.verified_at);
     }
   }
+}
+
+// Count request time against the original lifetime. Server verification
+// already accounts for waits between issuance and the final decision.
+export function previewDeadline(
+  p: { expires: string; verified_at: string },
+  issued: string,
+  began: number,
+  now: number,
+) {
+  const expiry = Date.parse(p.expires);
+  return Math.min(
+    began + (expiry - Date.parse(issued)),
+    now + (expiry - Date.parse(p.verified_at)),
+  );
 }

@@ -15,6 +15,7 @@ from ami.modules.policy.public import Preview, State
 from ami.shared import Clock, Refused, utcnow
 from ami.workflows import Context, ControlResult, Portfolio
 
+from .account import mount_account
 from .cluster import HOST, ROOT, Connection
 from .runtime import Queries, command, sign_in, switch_book
 
@@ -72,6 +73,13 @@ def app_for(config: Connection, port: int, clock: Clock = utcnow):
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request, exc):
+        if request.url.path == API + "/account/import-preview":
+            location = exc.errors()[0]["loc"]
+            if len(location) >= 4 and location[1] == "rows" and isinstance(location[2], int):
+                from .account import Row
+
+                field = location[3] if location[3] in Row.model_fields else "unknown"
+                return reject(f"Invalid statement line {location[2] + 2}, field {field}", 422)
         return reject("Invalid request", 422)
 
     @app.middleware("http")
@@ -138,7 +146,7 @@ def app_for(config: Connection, port: int, clock: Clock = utcnow):
 
     @app.get(API + "/context", response_model=Context)
     def context(request: Request):
-        return queries(request).context()
+        return queries(request).context(request.headers.get("x-ami-observations") == "fixture")
 
     @app.post(API + "/context/book", response_model=Context)
     def switch(data: Switch, request: Request):
@@ -149,6 +157,7 @@ def app_for(config: Connection, port: int, clock: Clock = utcnow):
             request.headers["x-ami-csrf"],
             data.book_id,
             data.version,
+            request.headers.get("x-ami-observations") == "fixture",
         )
 
     @app.get(API + "/portfolio", response_model=Portfolio)
@@ -186,5 +195,6 @@ def app_for(config: Connection, port: int, clock: Clock = utcnow):
     def release(data: Release, request: Request):
         return apply_control(request, data.command_id, data.preview_id)
 
+    mount_account(app, API, queries, clock)
     app.mount("/", StaticFiles(directory=ROOT / "frontend/dist", html=True))
     return app

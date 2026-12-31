@@ -144,7 +144,7 @@ def boundaries(sources):
                     assert node.attr not in DATABASE_METHODS, path
                 assert node.attr not in forbidden, path
     list(TopologicalSorter(edges).static_order())
-    assert not edges, "I01 has no approved direct peer imports"
+    assert all(owner == "portfolio" and peers == {"market_data"} for owner, peers in edges.items())
 
 
 def test_ARCH1_ARCH2():
@@ -183,7 +183,7 @@ def owners(scripts):
             else:
                 table = item[2].lower()
                 assert (
-                    owner in {"policy", "identity", "portfolio", "operations"}
+                    owner in {"policy", "identity", "portfolio", "operations", "market_data"}
                     and table not in result
                 ), table
                 result[table] = owner
@@ -245,9 +245,13 @@ def writes(path, code, tables):
         assert not re.search(r"\bselect\b.*\binto\b", statement, re.IGNORECASE | re.DOTALL), (
             "Review SELECT INTO"
         )
-        assert statement in {"SHOW data_directory", "SET TRANSACTION READ ONLY"} or re.match(
-            r"\s*(select|insert|update|delete|truncate)\b", statement, re.IGNORECASE
-        ), "Review unsupported SQL form"
+        assert statement in {
+            "SHOW data_directory",
+            "SET TRANSACTION READ ONLY",
+            "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",
+        } or re.match(r"\s*(select|insert|update|delete|truncate)\b", statement, re.IGNORECASE), (
+            "Review unsupported SQL form"
+        )
         for table in write_targets(statement):
             if path == "ami.bootstrap.migrate":
                 assert table in {"owner_account", "schema_revision", "control", "audit"}
@@ -272,14 +276,18 @@ def test_ARCH4_precision():
 
 def test_ARCH7_workflows():
     files = [Path("tests/test_" + n + ".py") for n in ("integration", "browser")]
-    cases = {
-        part
-        for f in files
-        for node in ast.parse(f.read_text()).body
-        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_I01_")
-        for part in node.name.split("_")
-    }
-    assert all(f"T{i:02}" in cases for i in range(1, 10))
+    required = Path("tests/required.txt").read_text(encoding="utf-8-sig").splitlines()
+    for iteration in ("I01", "I02"):
+        cases = {
+            part
+            for f in files
+            for node in ast.parse(f.read_text()).body
+            if isinstance(node, ast.FunctionDef)
+            and node.name.startswith(f"test_{iteration}_")
+            and any(line.split("[")[0] == f"{f.as_posix()}::{node.name}" for line in required)
+            for part in node.name.split("_")
+        }
+        assert all(f"T{i:02}" in cases for i in range(1, 10)), iteration
 
 
 @pytest.mark.parametrize(
@@ -556,3 +564,98 @@ def test_R4_fixture_membership(change):
         "fixture:protected-share",
         "fixture:large-coin",
     }
+
+
+def test_I02_T01_recording_boundary():
+    from ami.modules.portfolio.infrastructure import RecordedKraken
+    from ami.shared import Refused
+
+    for scenario in ("missing", "unknown", "excess", "paid"):
+        reader = RecordedKraken(False, scenario, lambda: 1)
+        with pytest.raises(Refused):
+            reader.inspect()
+        with pytest.raises(Refused):
+            reader.read("AddOrder")
+        assert reader.calls == ["GetApiKeyInfo"]
+    reader = RecordedKraken(False, "rate", lambda: 1)
+    with pytest.raises(Refused):
+        reader.read("TradesHistory")
+    assert reader.calls == ["TradesHistory"] * 3
+    assert reader.backoff_seconds == [1, 2]
+
+
+def test_I02_R1_recorded_protocol():
+    from datetime import UTC, datetime
+    from itertools import count
+
+    from ami.modules.portfolio.application import download
+    from ami.modules.portfolio.infrastructure import RecordedKraken
+    from ami.shared import Refused
+
+    def clock():
+        return datetime(2026, 12, 22, tzinfo=UTC)
+
+    class Recording(RecordedKraken):
+        def exchange(self, request):
+            response = super().exchange(request)
+            if request["operation"] == "TradesHistory":
+                data = response["result"]
+                if case == "malformed":
+                    del data["rows"]
+                if case == "empty":
+                    data["rows"] = []
+                if request["params"]["cursor"] and (
+                    case == "twice"
+                    or case in ("once", "changed")
+                    and self.calls.count("TradesHistory") == 2
+                ):
+                    return {"error": ["cursor expired"]}
+                if case == "changed" and self.calls.count("TradesHistory") == 3:
+                    data["rows"][0]["price"] = "99.00"
+            return response
+
+    for case in ("provider", "malformed", "cursor", "twice", "changed", "once", "empty"):
+        reader = Recording(True, case, count(1).__next__)
+        scope = reader.inspect()
+        saved = []
+
+        if case in ("empty", "once"):
+            rows = download(reader, "trades", scope, [], saved.append, clock)
+            if case == "empty":
+                assert rows == []
+            else:
+                assert {r["id"] for r, _ in rows} == {"T0", "T1", "T2"}
+                assert [p["restart"] for p in saved] == [False, True, True]
+                history = reader.requests[3:]
+                assert [r["params"]["cursor"] for r in history] == ["", "second", "", "second"]
+                for r in history:
+                    assert r["method"] == "POST" and r["path"] == "/0/private/TradesHistory"
+                    assert r["params"] == {
+                        "start": scope["start"],
+                        "end": scope["end"],
+                        "cursor": r["params"]["cursor"],
+                        "with_cursor": True,
+                        "consolidate_taker": False,
+                    }
+        else:
+            with pytest.raises(
+                Refused,
+                match={
+                    "provider": "Provider error",
+                    "malformed": "Invalid history",
+                    "cursor": "Invalid page cursor",
+                    "twice": "exhausted",
+                    "changed": "contradicted",
+                }[case],
+            ):
+                download(reader, "trades", scope, [], saved.append, clock)
+            assert (
+                len(saved)
+                == {"provider": 0, "malformed": 0, "cursor": 1, "twice": 2, "changed": 2}[case]
+            )
+        assert (
+            reader.requests[2]["method"] == "GET"
+            and reader.requests[2]["path"] == "/0/public/AssetPairs"
+        )
+        assert all(r["origin"] == "https://api.kraken.com" for r in reader.requests)
+        assert [r["nonce"] for r in reader.requests] == list(range(1, len(reader.requests) + 1))

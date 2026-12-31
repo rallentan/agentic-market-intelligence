@@ -6,6 +6,23 @@
 
 PostgreSQL stores financial facts, decision evidence, policy versions and durable operational state for the FastAPI application and its workers. React clients receive authorized views through the application. They never write directly to tables. This is a proposed logical schema with illustrative constraints, not an applied migration.
 
+### I02 fixture storage
+
+[Migration 006](../../backend/migrations/006_observation.sql) establishes synthetic intake. [Migration 007](../../backend/migrations/007_intake.sql) adds the retained comparison inputs required by [Remediation 01](../reviews/02%20-%20Kraken%20Integration%20Remediation%201.md). The registered observation book has one head revision. Immutable records represent changes to a single scope. To read revision N, use the latest spot evidence and each accepted statement through N. One successful import or changed spot publication advances the head once. Replaying identical data leaves it unchanged.
+
+| Owner | Objects and access |
+| --- | --- |
+| Market data | `instrument` contains typed fixture IDs, aliases, allowed sources, account eligibility, pricing, routing and versioned spot pair terms. Both runtime roles can read. Only the worker may call `hold_product` to lock the selected row for shared reading through publication. Neither runtime role can edit terms. |
+| Portfolio | `observation`, `observed_revision`, `statement_preview`, `staged_page`, `observation_input`. API publishes confirmed statements, worker publishes spot results. Both have insert-only revision access and column-limited head updates. API owns preview intake. Only the worker can insert and read normalized inputs and staged pages. |
+| Operations | `refresh`, `account_receipt`, `read_budget`. API admits and resumes work and writes command receipts. Worker owns claim completion, scoped failure details in `refresh.gap`, nonce and rate accounting. Operations maintains `schema_revision` and `control_history` with the existing control checks. Original opening job remains independently verified. |
+| Identity | Upgrade revokes transient sessions. Historical session evidence can reference a registered observation identity. |
+
+Portfolio pins one immutable comparison per run before the first page. The foreign key to Operations' refresh supplies the book and base. Normalized evidence includes source revision, account, pair, lot and tick, fixed bounds, granularity, cash, units, order holds and exposure coverage. Each feed starts at the empty cursor. Follow the returned token within that run, feed and restart flag. A null next token ends a chain. After expiry, keep the original prefix and allow one fresh chain on identical bounds. Overlapping evidence must agree. Claim generation fences writes across workers without making page identities depend on a claimant.
+
+The stopped-copy drill uses a read-only transaction. Preserve valid unfinished chains without publishing. Verify revision links, statement receipts and the normalized statement rules. Recompute each completed refresh, including unchanged results, through the [same Portfolio code](../../backend/src/ami/modules/portfolio/application.py) as the worker. Match all derived facts with the stored version. A failed attempt's diagnostic rows do not establish balances. Control history remains independent. The drill checks consistency of retained records. It cannot prove external truth or recover omitted history.
+
+**Transition from 006.** Preserve paper identities, exact balances, deployment, control generations, receipts, audits and compatible statement evidence. The session purge also invalidates old previews. A stopped 006 copy with any spot revision, running, paused or completed refresh, or staging for nonfailed work lacks verifiable binding. Refuse the staged transaction. Keep the source offline and unchanged for forward repair. An unstarted queue entry has no evidence to mix. It must bind before staging. Never downgrade an active database, invent source terms or silently discard an observation.
+
 ## 1. Identity and isolation
 
 A **book** is one accounting boundary for one account alias and mode. The observed account, each paper run and any later live execution ledger use distinct book IDs. The two mandates within a portfolio are attribution labels inside the same book. They do not duplicate wealth.

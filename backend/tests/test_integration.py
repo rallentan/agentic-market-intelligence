@@ -97,6 +97,11 @@ def test_I01_T01_T09(client, env):
         "/control/release-preview",
         "/control/release",
         "/portfolio",
+        "/account/sources",
+        "/account/refresh",
+        "/account/refresh/{id}",
+        "/account/import-preview",
+        "/account/import-confirm",
     }
     assert {r.path for r in client.app.routes if r.path} == {API + p for p in expected}
     with env.admin.open() as db:
@@ -275,6 +280,10 @@ def test_R3_revision_three_upgrade(cold_folder):
 def retained(db):
     return [
         db.execute("SELECT * FROM " + table + " ORDER BY 1,2").fetchall()
+        if table != "book"
+        else db.execute(
+            "SELECT * FROM book WHERE label!='Synthetic observation' ORDER BY 1,2"
+        ).fetchall()
         for table in (
             "owner_account",
             "control",
@@ -317,8 +326,12 @@ def check_upgrade(cold_folder, version):
             db.execute(
                 (ROOT / "backend/migrations/003_consistency.sql").read_text(encoding="utf-8")
             )
-        if version == 4:
+        if version >= 4:
             db.execute((ROOT / "backend/migrations/004_history.sql").read_text(encoding="utf-8"))
+        if version >= 5:
+            db.execute((ROOT / "backend/migrations/005_bootstrap_order.sql").read_text())
+        if version >= 6:
+            db.execute((ROOT / "backend/migrations/006_observation.sql").read_text())
         deployment = db.execute("SELECT deployment FROM control").fetchone()["deployment"]
         db.execute(
             "INSERT INTO owner_session(token,csrf,authenticated,expires,book_id,last_seen) SELECT 'old','old',%s,%s,id,%s FROM book WHERE label='Paper A'",
@@ -361,6 +374,38 @@ def check_upgrade(cold_folder, version):
             assert (
                 db.execute("SELECT generation FROM control_history").fetchone()["generation"] == 1
             )
+        if version == 6:
+            with (
+                pytest.raises(psycopg.errors.RaiseException, match="Unverified 006 spot"),
+                db.transaction(),
+            ):
+                db.execute(
+                    """INSERT INTO refresh(id,book_id,base,scenario,started,state)
+                    SELECT gen_random_uuid(), book_id,0,'interrupt',%s,'paused' FROM observation""",
+                    (START,),
+                )
+                migrate(db, None, START)
+            assert db.execute("SELECT version FROM schema_revision").fetchone()["version"] == 6
+            assert db.execute("SELECT * FROM owner_session").fetchone()
+            db.commit()
+            with TestClient(
+                main.app_for(connection(home, admin.port, "ami_api"), 8443, lambda: START),
+                base_url=ORIGIN,
+                headers={"Origin": ORIGIN},
+            ) as c:
+                login = c.post(
+                    API + "/session", headers={"X-AMI-CSRF": "login"}, json={"password": pw}
+                )
+                c.headers["X-AMI-CSRF"] = login.json()["csrf"]
+                ctx = observed(c)
+                preview = c.post(API + "/account/import-preview", json=example(ctx)).json()
+                cmd = {
+                    **ctx,
+                    "preview_id": preview["preview_id"],
+                    "command_id": cid(),
+                    "confirm": "import",
+                }
+                assert c.post(API + "/account/import-confirm", json=cmd).status_code == 200
         evidence = retained(db)
         boundaries = db.execute("SELECT * FROM worker_boundary").fetchall()
         original_pulse = db.execute("SELECT * FROM pulse").fetchone()
@@ -378,9 +423,10 @@ def check_upgrade(cold_folder, version):
     assert resolve(upgraded, "ami_worker") != resolve(home, "ami_worker")
     report = main.drill(upgraded)
     assert report["deployment"] == deployment and report["stopped"] and report["generation"] == 1
+    assert report["observation_revision"] == int(version == 6)
     with running(upgraded) as admin:
         with admin.open() as db:
-            assert db.execute("SELECT version FROM schema_revision").fetchone()["version"] == 5
+            assert db.execute("SELECT version FROM schema_revision").fetchone()["version"] == 7
             assert retained(db) == evidence
             assert db.execute("SELECT * FROM worker_boundary").fetchall() == boundaries
             assert db.execute("SELECT * FROM pulse").fetchone() == {
@@ -404,6 +450,31 @@ def check_upgrade(cold_folder, version):
             assert reply.status_code == 200
             c.headers["X-AMI-CSRF"] = reply.json()["csrf"]
             assert stop(c).json()["current"]["generation"] == 2
+            if version == 6:
+                assert account(c, observed(c))["statements"] == [preview["statement"]]
+            if version == 5:
+                earlier = json.loads(Path("tests/contracts-v1.json").read_text())["calls"]
+                for label in ("Paper A", "Paper B"):
+                    # The saved caller reads the initial selection before its first switch.
+                    if label == "Paper B":
+                        assert book(c, label).status_code == 200
+                    result = c.get(API + "/portfolio").json()
+                    expected = next(
+                        call["expected"]
+                        for call in earlier
+                        if call["path"] == "/api/v1/portfolio"
+                        and call["expected"]["book_id"] == "$" + label[-1].lower()
+                    )
+                    with admin.open() as db:
+                        ids = db.execute(
+                            "SELECT book_id,snapshot_id FROM opening_identity WHERE label=%s",
+                            (label,),
+                        ).fetchone()
+                    assert result == {
+                        **expected,
+                        "book_id": str(ids["book_id"]),
+                        "snapshot_id": str(ids["snapshot_id"]),
+                    }
         with admin.open() as db:
             db.execute("DELETE FROM owner_account")
     with pytest.raises(RuntimeError, match="Owner"):
@@ -411,18 +482,21 @@ def check_upgrade(cold_folder, version):
     assert before == contents()
 
 
-def wait_for_lock(env, fragment):
+def wait_for_lock(env, fragment, role="ami_api", count=1):
     """Observe an independent backend actually waiting. No timing assumptions about ordering."""
     from time import monotonic
 
     with env.admin.open(True) as observer:
         deadline = monotonic() + 4
         while monotonic() < deadline:
-            if observer.execute(
-                """SELECT 1 FROM pg_stat_activity WHERE datname=current_database()
-                AND usename='ami_api' AND wait_event_type='Lock' AND position(%s in query)>0""",
-                (fragment,),
-            ).fetchone():
+            if (
+                observer.execute(
+                    """SELECT count(*) AS n FROM pg_stat_activity WHERE datname=current_database()
+                AND usename=%s AND wait_event_type='Lock' AND position(%s in query)>0""",
+                    (role, fragment),
+                ).fetchone()["n"]
+                >= count
+            ):
                 return
     pytest.fail("No blocked API statement matching " + fragment)
 
@@ -1189,7 +1263,7 @@ def test_ARCH3_legacy_upgrade(cold_folder):
             with connection(staged, runtime.port, name).open() as db:
                 assert db.execute("SELECT stopped FROM control").fetchone()["stopped"]
     with running(staged) as admin, admin.open() as db:
-        assert db.execute("SELECT version FROM schema_revision").fetchone()["version"] == 5
+        assert db.execute("SELECT version FROM schema_revision").fetchone()["version"] == 7
         check_grants(
             connection(staged, admin.port, "ami_api"), connection(staged, admin.port, "ami_worker")
         )
@@ -1263,20 +1337,24 @@ def test_M8_ARCH3_effective_privileges(env):
 
 
 def check_grants(api, worker):
-    read = "book snapshot holding control schema_revision pulse job control_history "
+    read = "book snapshot holding control schema_revision pulse job control_history instrument observation observed_revision refresh "
     grants = {
         "ami_api": {
-            "SELECT": read + "owner_account receipt owner_session preview",
-            "INSERT": "receipt audit owner_session preview",
+            "SELECT": read
+            + "owner_account receipt owner_session preview statement_preview account_receipt",
+            "INSERT": "receipt audit owner_session preview refresh account_receipt statement_preview observed_revision",
             "DELETE": "owner_session preview",
         },
         "ami_worker": {
-            "SELECT": read + "opening_identity",
-            "UPDATE": "pulse job",
-            "INSERT": "pulse worker_boundary",
+            "SELECT": read + "opening_identity staged_page read_budget observation_input",
+            "UPDATE": "pulse job refresh read_budget",
+            "INSERT": "pulse worker_boundary staged_page read_budget observed_revision observation_input",
         },
     }
     columns = {
+        ("ami_api", "UPDATE", "observation"): "revision",
+        ("ami_worker", "UPDATE", "observation"): "revision",
+        ("ami_api", "UPDATE", "refresh"): "state reason",
         ("ami_api", "UPDATE", "control"): "generation stopped",
         ("ami_api", "UPDATE", "owner_session"): "book_id version last_seen release_blocked",
         ("ami_worker", "INSERT", "audit"): "at_time event reference actor",
@@ -1321,7 +1399,15 @@ def test_M8_ARCH5_capabilities(env, client):
     )
     calls = json.loads(Path("tests/contracts-v1.json").read_text())["calls"]
     assert sorted((r.path, m) for r in client.app.routes if r.path for m in r.methods) == sorted(
-        {(c["path"].split("?")[0], c["method"]) for c in calls} | {(API + "/session", "GET")}
+        {(c["path"].split("?")[0], c["method"]) for c in calls}
+        | {
+            (API + "/session", "GET"),
+            (API + "/account/sources", "GET"),
+            (API + "/account/refresh", "POST"),
+            (API + "/account/refresh/{id}", "GET"),
+            (API + "/account/import-preview", "POST"),
+            (API + "/account/import-confirm", "POST"),
+        }
     )
     bad = client.post(
         API + "/session",
@@ -2199,3 +2285,921 @@ def test_R6_pending_lease(cold_folder):
             verify(db)
     with pytest.raises(RuntimeError, match="Job evidence"):
         drill(damaged)
+
+
+def test_I02_upgrade_005(cold_folder):
+    check_upgrade(cold_folder, 5)
+
+
+def observed(c):
+    r = c.get(API + "/context", headers={"x-ami-observations": "fixture"}).json()
+    target = next(b["id"] for b in r["books"] if b["label"] == "Synthetic observation")
+    selected = c.post(API + "/context/book", json={"book_id": target, "version": r["version"]})
+    assert selected.status_code == 200, selected.text
+    ctx = selected.json()
+    assert ctx["mode"] == "observation"
+    return {"book_id": target, "version": ctx["version"]}
+
+
+def account(c, ctx):
+    r = c.get(API + "/account/sources", params={"version": ctx["version"]})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def enqueue(c, ctx, scenario="normal", key=None):
+    target = {"resume_id": account(c, ctx)["job"]["id"]} if scenario == "resume" else {}
+    r = c.post(
+        API + "/account/refresh",
+        json={**ctx, "scenario": scenario, "command_id": key or cid(), **target},
+    )
+    assert r.status_code == 200, r.text
+    return r.json()["job_id"]
+
+
+def process(env):
+    from ami.bootstrap.refresh import run_refresh
+
+    run_refresh(env.worker, lambda: env.now)
+
+
+def test_I02_T01_T02_T03_T04_T05(signed, env):
+    from ami.bootstrap.recovery import verify
+
+    ctx = observed(signed)
+    assert signed.get(API + "/portfolio").status_code == 409
+    first = account(signed, ctx)
+    assert first["spot"] is None and first["revision"] == 0
+    products = {p["kind"]: p for p in first["products"]}
+    assert products["token"]["id"] != products["stock"]["id"]
+    assert products["token"]["capability"] == "restricted"
+    assert products["etf"]["capability"] == "statement only"
+    for bad in ["missing", "unknown", "excess"]:
+        enqueue(signed, ctx, bad)
+        process(env)
+        assert account(signed, ctx)["job"]["state"] == "failed"
+    key = cid()
+    opening = enqueue(signed, ctx, key=key)
+    assert enqueue(signed, ctx, key=key) == opening == enqueue(signed, ctx)
+    process(env)
+    a = account(signed, ctx)
+    assert a["job"]["state"] == "complete", a
+    current = a["spot"]
+    assert (current["cash"], current["available"], current["units"]) == ("3000.00", "2800.00", "60")
+    interrupted = enqueue(signed, ctx, "interrupt")
+    process(env)
+    r = account(signed, ctx)
+    assert r["spot"] == current and r["job"]["state"] == "paused"
+    with env.admin.open() as db:
+        assert verify(db)["balances"]["Paper A"] == "12000.00"
+    assert enqueue(signed, ctx, "resume") == interrupted
+    process(env)
+    process(env)
+    final = account(signed, ctx)
+    assert final["job"]["state"] == "complete", final
+    spot = final["spot"]
+    assert len(spot["fills"]) == 2 and spot["fees"] == "0.10"
+    assert (spot["cash"], spot["available"], spot["units"]) == ("2949.90", "2749.90", "65")
+    enqueue(signed, ctx)
+    process(env)
+    assert account(signed, ctx)["revision"] == 2
+    assert (
+        signed.get(API + "/account/refresh/" + opening, params={"version": ctx["version"]}).json()[
+            "result"
+        ]
+        == 1
+    )
+    assert (
+        signed.get(
+            API + "/account/sources", params={"version": ctx["version"], "revision": 1}
+        ).json()["spot"]
+        == current
+    )
+
+
+def test_I02_T06_T08(signed, env):
+    ctx = observed(signed)
+    enqueue(signed, ctx)
+    process(env)
+    initial = account(signed, ctx)["spot"]
+    for bad in [
+        "alias",
+        "liability",
+        "unsupported",
+        "vanished",
+        "provider",
+        "rate",
+        "cursor",
+        "malformed",
+        "rotated",
+        "paid",
+    ]:
+        enqueue(signed, ctx, bad)
+        process(env)
+        row = account(signed, ctx)
+        assert row["spot"] == initial and row["job"]["state"] == "failed", bad
+        assert row["job"]["reason"] and "budget" not in row["job"]["reason"]
+    with env.admin.open() as db:
+        assert db.execute("SELECT nonce FROM read_budget").fetchone()["nonce"] > 10
+
+
+def example(ctx):
+    return {
+        **ctx,
+        "account": "synthetic-securities",
+        "rows": [
+            {
+                "version": "1",
+                "statement_id": "S1",
+                "source_row": str(i),
+                "as_of": "2026-12-21T15:00:00-06:00",
+                "scope": "holdings",
+                "kind": kind,
+                "instrument_id": "fixture:" + key,
+                "units": qty,
+                "basis_usd": "",
+            }
+            for i, (kind, key, qty) in enumerate(
+                [("stock", "protected-share", "10"), ("etf", "tech-fund", "20")], 1
+            )
+        ],
+    }
+
+
+def test_I02_T07(signed, env):
+    from ami.bootstrap.recovery import verify
+
+    path = API + "/account/import-"
+    ctx = observed(signed)
+
+    def request():
+        r = signed.post(path + "preview", json=example(ctx))
+        assert r.status_code == 200, r.text
+        assert r.json()["statement"]["basis_gaps"] == 2
+        return {
+            **ctx,
+            "preview_id": r.json()["preview_id"],
+            "command_id": cid(),
+            "confirm": "import",
+        }
+
+    data = example(ctx)
+    data["rows"][0]["units"] = "NaN"
+    assert signed.post(path + "preview", json=data).status_code == 409
+    old = request()
+    book(signed, "Paper B")
+    assert signed.post(path + "confirm", json=old).status_code == 409
+    ctx = observed(signed)
+    assert signed.post(path + "confirm", json={**old, **ctx}).status_code == 409
+    before = request()
+    enqueue(signed, ctx)
+    process(env)
+    assert signed.post(path + "confirm", json=before).status_code == 409
+    confirm = request()
+    enqueue(signed, ctx)
+    reply = signed.post(path + "confirm", json=confirm)
+    assert reply.status_code == 200, reply.text
+    assert signed.post(path + "confirm", json=confirm).json() == reply.json()
+    process(env)
+    assert account(signed, ctx)["job"]["state"] == "failed"
+    assert signed.post(path + "confirm", json=request()).json()["duplicate"]
+    rows = account(signed, ctx)
+    assert rows["revision"] == 2 and len(rows["statements"]) == 1
+    with env.admin.open() as db:
+        verify(db)
+    expired = request()
+    env.now += timedelta(seconds=120)
+    assert signed.post(path + "confirm", json=expired).status_code == 409
+
+
+def test_I02_T09(signed, env):
+    from ami.bootstrap.refresh import run_refresh
+    from ami.modules.operations.infrastructure import Refreshes
+    from ami.modules.portfolio.infrastructure import Observations
+    from ami.modules.portfolio.public import OBSERVATION
+    from ami.workflows import publish_spot
+
+    ctx = observed(signed)
+    enqueue(signed, ctx)
+    worker = uuid4()
+
+    def take():
+        with env.worker.open() as db:
+            return Refreshes(db, OBSERVATION).claim(env.now, worker)
+
+    a = take()
+    assert not take()
+    assert account(signed, ctx)["spot"] is None
+    assert stop(signed).status_code == 200
+    env.now += timedelta(seconds=30)
+    replacement = take()
+    assert replacement["generation"] == a["generation"] + 1
+
+    def reject(job):
+        with pytest.raises(Refused), env.worker.open() as db:
+            publish_spot(
+                Observations(db),
+                Refreshes(db, OBSERVATION),
+                job,
+                lambda: env.now,
+                {},
+                lambda: pytest.fail("stale claim reached product check"),
+            )
+
+    reject(a)
+    assert book(signed, "Paper A").status_code == 200
+    env.now += timedelta(seconds=30)
+    run_refresh(env.worker, lambda: env.now, worker=worker)
+    reject(a)
+    reject(replacement)
+    assert signed.get(API + "/portfolio").json()["equity"] == "12000.00"
+    assert (
+        signed.get(API + "/account/sources", params={"version": ctx["version"]}).status_code == 409
+    )
+    assert account(signed, observed(signed))["revision"] == 1
+    assert state(signed)["stopped"]
+
+
+def test_I02_T05_page_boundaries(env, signed, monkeypatch):
+    from ami.bootstrap import refresh
+    from ami.bootstrap.recovery import verify
+    from ami.modules.portfolio.infrastructure import Observations
+
+    ctx = observed(signed)
+    enqueue(signed, ctx)
+    process(env)
+    enqueue(signed, ctx)
+
+    class Crash(Exception):
+        pass
+
+    original = Observations.stage
+
+    def fail_before_commit(self, *args):
+        original(self, *args)
+        raise Crash
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Observations, "stage", fail_before_commit)
+        with pytest.raises(Crash):
+            process(env)
+    with env.admin.open() as db:
+        assert (
+            db.execute(
+                "SELECT count(*) AS n FROM staged_page JOIN refresh ON run_id=id WHERE state='running'"
+            ).fetchone()["n"]
+            == 0
+        )
+        assert verify(db)["observation_revision"] == 1
+    env.now += timedelta(seconds=30)
+
+    def fail_after_commit(config, job, clock, reader, feed):
+        original_pages(config, job, clock, reader, feed)
+        raise Crash
+
+    original_pages = refresh.pages
+    with monkeypatch.context() as patch:
+        patch.setattr(refresh, "pages", fail_after_commit)
+        with pytest.raises(Crash):
+            process(env)
+    with env.admin.open() as db:
+        assert (
+            db.execute(
+                "SELECT count(*) AS n FROM staged_page JOIN refresh ON run_id=id WHERE state='running'"
+            ).fetchone()["n"]
+            == 2
+        )
+        assert verify(db)["observation_revision"] == 1
+    env.now += timedelta(seconds=30)
+    process(env)
+    assert account(signed, ctx)["spot"]["units"] == "65"
+    with env.admin.open() as db:
+        assert verify(db)["observation_revision"] == 2
+        db.execute("UPDATE observed_revision SET source_id=gen_random_uuid() WHERE revision=2")
+        with pytest.raises(RuntimeError, match="Unverified observation"):
+            verify(db)
+
+
+def test_I02_T09_admission_and_stop(env, signed):
+    from ami.bootstrap.recovery import verify
+
+    ctx = observed(signed)
+    with ThreadPoolExecutor(1) as pool:
+        with env.admin.open() as db:
+            db.execute("SELECT * FROM observation FOR UPDATE")
+            pending = pool.submit(
+                signed.post, API + "/account/refresh", json={**ctx, "command_id": cid()}
+            )
+            wait_for_lock(env, "SELECT revision FROM observation")
+            assert stop(signed).json()["current"]["stopped"]
+            assert book(signed, "Paper B").status_code == 200
+        assert pending.result().status_code == 409
+    with env.admin.open() as db:
+        assert not db.execute("SELECT 1 FROM refresh").fetchone()
+        db.execute("INSERT INTO book VALUES(gen_random_uuid(),'unregistered')")
+        with pytest.raises(Refused):
+            verify(db)
+
+
+def test_I02_T05_T07_cold_copy(cold_folder):
+    import secrets
+
+    from conftest import ORIGIN, START
+    from fastapi.testclient import TestClient
+
+    from ami.bootstrap.api import app_for
+    from ami.bootstrap.cluster import connection, initialize, install, running
+    from ami.bootstrap.recovery import drill
+    from ami.bootstrap.refresh import run_refresh
+
+    home = cold_folder / "observation"
+    home.mkdir()
+    initialize(home)
+    password = secrets.token_urlsafe()
+    with running(home) as admin:
+        install(home, admin, password, START)
+        worker = connection(home, admin.port, "ami_worker")
+        api = connection(home, admin.port, "ami_api")
+        with TestClient(
+            app_for(api, 8443, lambda: START), base_url=ORIGIN, headers={"Origin": ORIGIN}
+        ) as c:
+            login = c.post(
+                API + "/session", headers={"x-ami-csrf": "login"}, json={"password": password}
+            )
+            c.headers["x-ami-csrf"] = login.json()["csrf"]
+            ctx = observed(c)
+            enqueue(c, ctx)
+            run_refresh(worker, lambda: START)
+            pre = c.post(API + "/account/import-preview", json=example(ctx)).json()
+            cmd = {**ctx, "preview_id": pre["preview_id"], "command_id": cid(), "confirm": "import"}
+            assert c.post(API + "/account/import-confirm", json=cmd).status_code == 200
+            enqueue(c, ctx, "interrupt")
+            run_refresh(worker, lambda: START)
+            assert account(c, ctx)["job"]["state"] == "paused"
+            enqueue(c, ctx, "resume")
+            assert stop(c).status_code == 200
+            assert book(c, "Paper B").status_code == 200
+    report = drill(home)
+    assert report["observation_revision"] == 2 and report["stopped"]
+    with running(home) as admin:
+        worker = connection(home, admin.port, "ami_worker")
+        run_refresh(worker, lambda: START)
+        run_refresh(worker, lambda: START)
+        with admin.open() as db:
+            assert (
+                db.execute("SELECT evidence FROM observed_revision WHERE revision=3").fetchone()[
+                    "evidence"
+                ]["units"]
+                == "65"
+            )
+    final = drill(home)
+    assert final["observation_revision"] == 3 and final["balances"] == report["balances"]
+    assert final["generation"] == report["generation"] == 1
+
+    with running(home) as admin, admin.open() as db:
+        db.execute(
+            """UPDATE observed_revision SET evidence=jsonb_set(evidence,'{cash}','"0.00"') WHERE revision=3"""
+        )
+    with pytest.raises(RuntimeError, match="Unverified observation"):
+        drill(home)
+
+
+def test_I02_R1_006_upgrade(cold_folder):
+    check_upgrade(cold_folder, 6)
+
+
+def test_I02_R1_consent_progress(env, signed):
+    ctx = observed(signed)
+    path = API + "/account/import-"
+    data = example(ctx)
+    for date in (
+        "20261221T150000-0600",
+        "2026-12-21T15:00:00",
+        "2026-02-30T15:00:00Z",
+        "2026-12-21T15:00:00.1234567Z",
+    ):
+        data["rows"][0]["as_of"] = date
+        bad = signed.post(path + "preview", json=data)
+        assert (
+            bad.status_code == 409
+            and bad.json()["detail"] == "Invalid statement line 2, field as_of"
+        )
+    for row in data["rows"]:
+        row["as_of"] = "2026-12-21T15:00:00.123456-06:00"
+
+    def preview_cmd():
+        p = signed.post(path + "preview", json=data).json()
+        assert p["statement"]["as_of"] == data["rows"][0]["as_of"]
+        return {**ctx, "preview_id": p["preview_id"], "confirm": "import", "command_id": cid()}
+
+    cmd = preview_cmd()
+    env.now += timedelta(seconds=119)
+    with ThreadPoolExecutor(1) as pool:
+        with env.admin.open() as db:
+            db.execute("LOCK TABLE statement_preview IN ACCESS EXCLUSIVE MODE")
+            pending = pool.submit(signed.post, path + "confirm", json=cmd)
+            wait_for_lock(env, "SELECT * FROM statement_preview")
+            env.now += timedelta(seconds=1)
+            assert stop(signed).json()["current"]["generation"] == 1
+            assert not pending.done()
+        assert pending.result().status_code == 409
+    with env.admin.open() as db:
+        assert not db.execute("SELECT 1 FROM observed_revision").fetchone()
+        assert not db.execute("SELECT 1 FROM account_receipt").fetchone()
+        assert db.execute("SELECT stopped FROM control_history").fetchone()["stopped"]
+    valid = preview_cmd()
+    env.now += timedelta(minutes=2, microseconds=-1)
+    assert signed.post(path + "confirm", json=valid).json()["revision"] == 1
+
+
+def test_I02_R1_resume_and_binding(env, signed):
+    from ami.bootstrap.refresh import run_refresh
+    from ami.modules.portfolio.infrastructure import RecordedKraken
+
+    ctx = observed(signed)
+    enqueue(signed, ctx)
+    process(env)
+    run = enqueue(signed, ctx, "interrupt")
+    process(env)
+    assert account(signed, ctx)["job"]["state"] == "paused"
+
+    def resume(target):
+        return signed.post(
+            API + "/account/refresh",
+            json={**ctx, "command_id": cid(), "scenario": "resume", "resume_id": target},
+        )
+
+    assert resume(cid()).status_code == 409
+    assert resume(None).status_code == 409
+    with ThreadPoolExecutor(2) as pool:
+        with env.admin.open() as db:
+            db.execute("SELECT * FROM observation FOR UPDATE")
+            pending = [pool.submit(resume, run) for _ in range(2)]
+            wait_for_lock(env, "SELECT revision FROM observation", count=2)
+        assert [r.result().json() for r in pending] == [{"job_id": run}] * 2
+    with env.admin.open() as db:
+        assert (
+            db.execute(
+                "SELECT count(*) AS n FROM account_receipt WHERE terms=%s",
+                ("refresh:resume:" + run,),
+            ).fetchone()["n"]
+            == 2
+        )
+        db.execute(
+            """UPDATE instrument SET terms=jsonb_set(terms,'{revision}','2') WHERE kind='crypto' AND terms IS NOT NULL"""
+        )
+
+    class Replacement(RecordedKraken):
+        def recording(self, operation, cursor):
+            response = super().recording(operation, cursor)
+            if operation == "GetApiKeyInfo":
+                response["revision"] = 2
+            return response
+
+    run_refresh(env.worker, lambda: env.now, Replacement)
+    result = account(signed, ctx)
+    assert result["revision"] == 1 and "binding" in result["job"]["reason"]
+    assert resume(run).status_code == 409
+    with env.admin.open() as db:
+        assert (
+            db.execute("SELECT evidence FROM observation_input WHERE run_id=%s", (run,)).fetchone()[
+                "evidence"
+            ]["scope"]["terms"]["revision"]
+            == 1
+        )
+        assert (
+            db.execute("SELECT count(*) AS n FROM staged_page WHERE run_id=%s", (run,)).fetchone()[
+                "n"
+            ]
+            == 3
+        )
+    enqueue(signed, ctx)
+    run_refresh(env.worker, lambda: env.now, Replacement)
+    published = account(signed, ctx)
+    assert published["revision"] == 2 and published["spot"]["source_revision"] == 2
+
+
+def test_I02_R1_publication_rechecks_product(env, signed):
+    ctx = observed(signed)
+    enqueue(signed, ctx)
+    with ThreadPoolExecutor(1) as pool:
+        with env.admin.open() as db:
+            db.execute("SELECT * FROM observation FOR UPDATE")
+            pending = pool.submit(process, env)
+            wait_for_lock(env, "SELECT revision FROM observation", role="ami_worker")
+            db.execute("UPDATE instrument SET capability='restricted' WHERE alias='COIN'")
+        pending.result()
+    result = account(signed, ctx)
+    assert result["revision"] == 0 and result["job"]["state"] == "failed"
+    assert "capability" in result["job"]["reason"]
+    assert next(p for p in result["products"] if p["alias"] == "COIN")["route"] == "disabled"
+
+
+def test_I02_R1_varied_economics(env, signed):
+    from ami.bootstrap.recovery import verify
+    from ami.bootstrap.refresh import run_refresh
+    from ami.modules.portfolio.infrastructure import RecordedKraken
+
+    class Varied(RecordedKraken):
+        def recording(self, op, cursor):
+            r = super().recording(op, cursor)
+            if op in ("Balance", "BalanceEx") and self.incremental:
+                r.update(cash="2951.91", units="64.50000000")
+            if op == "BalanceEx":
+                r.update(
+                    held="150.00",
+                    holds={"reserve-9": "50.00", "X42": "100.00"},
+                    available="2801.91" if self.incremental else "2850.00",
+                )
+            if op == "OpenOrders":
+                template = r.pop("O1")
+                r["reserve-9"] = {
+                    **template,
+                    "original": "80.00",
+                    "filled": "30.00",
+                    "remaining": "50.00",
+                }
+                r["X42"] = {**template, "original": "100.00", "remaining": "100.00"}
+            if op in ("TradesHistory", "Ledgers"):
+                for row in r["rows"]:
+                    if op == "TradesHistory":
+                        if row["id"] == "T1":
+                            row.update(units="1.50000000", price="12.00", fee="0.03")
+                        row.update(
+                            id="buy-" + row["id"],
+                            fee_ref="charge-" + row["fee_ref"],
+                            order="source-" + row["order"],
+                        )
+                    else:
+                        if row["trade"] == "T1":
+                            row["amount"] = "0.03"
+                        row.update(id="charge-" + row["id"], trade="buy-" + row["trade"])
+                if not cursor:
+                    r["rows"].append(dict(r["rows"][0]))
+            return r
+
+    ctx = observed(signed)
+
+    def observe(factory):
+        enqueue(signed, ctx)
+        run_refresh(env.worker, lambda: env.now, factory)
+        return account(signed, ctx)
+
+    opened = observe(Varied)["spot"]
+    assert (opened["units"], opened["cash"], opened["available"], opened["fees"]) == (
+        "60",
+        "3000.00",
+        "2850.00",
+        "0.00",
+    )
+    assert len(opened["acquisitions"]) == 1 and not opened["fills"]
+    prior = opened["acquisitions"][0]
+    assert prior["id"] == "buy-T0" and prior["observed_at"] == env.now.isoformat()
+    assert prior["at"] < prior["observed_at"] and prior["fee_ref"] == "charge-F0"
+    env.now += timedelta(seconds=1)
+    current = observe(Varied)["spot"]
+    assert current["acquisitions"] == [prior] and len(current["fills"]) == 2
+    assert (current["units"], current["fees"], current["available"]) == (
+        "64.50000000",
+        "0.09",
+        "2801.91",
+    )
+    assert current["orders"]["reserve-9"]["filled"] == "30.00"
+    assert observe(Varied)["revision"] == 2
+
+    class Missing(Varied):
+        def recording(self, op, cursor):
+            if op == "QueryOrders":
+                return {}
+            r = super().recording(op, cursor)
+            if op == "OpenOrders":
+                del r["X42"]
+            return r
+
+    gap = observe(Missing)
+    assert gap["spot"] == current
+    assert gap["job"]["gap"] == {
+        "order": "X42",
+        "amount": "100.00",
+        "asset": "USD",
+        "status": "unresolved",
+    }
+    with env.admin.open() as db:
+        assert verify(db)["observation_revision"] == 2
+        db.execute("""UPDATE staged_page SET cursor_out='missing' WHERE feed='Ledgers' AND cursor_out IS NULL
+                     AND run_id IN (SELECT id FROM refresh WHERE result=base)""")
+        with pytest.raises(RuntimeError, match="Unverified observation"):
+            verify(db)
+
+
+def test_I02_R1_contradictions(env, signed):
+    from ami.bootstrap.refresh import run_refresh
+    from ami.modules.portfolio.infrastructure import RecordedKraken
+
+    class Fault(RecordedKraken):
+        def recording(self, op, cursor):
+            r = super().recording(op, cursor)
+            if op == target and not cursor:
+                alter(r)
+            return r
+
+    ctx = observed(signed)
+    enqueue(signed, ctx, "vanished")
+    process(env)
+    first = account(signed, ctx)
+    assert first["spot"] is None and first["job"]["gap"]["order"] == "O1"
+    target = "TradesHistory"
+
+    def conflict(r):
+        r["rows"].append({**r["rows"][0], "price": "11.00"})
+
+    alter = conflict
+    enqueue(signed, ctx)
+    run_refresh(env.worker, lambda: env.now, Fault)
+    failed = account(signed, ctx)
+    assert failed["revision"] == 0 and failed["job"]["gap"]["trade"] == "T0"
+    enqueue(signed, ctx)
+    process(env)
+    opening = account(signed, ctx)["spot"]
+    assert opening["liabilities"]["credit_used"] == "0.00"
+    for target, alter, reason in (
+        ("GetApiKeyInfo", lambda r: r.update(revision=None), "permissions"),
+        ("AssetPairs", lambda r: r.update(quote="EUR"), "scope"),
+        ("AssetPairs", lambda r: r.update(status="restricted"), "scope"),
+        ("AssetPairs", lambda r: r.update(tick="0.02"), "capability"),
+        ("Balance", lambda r: r.update(units="62"), "disagree"),
+        ("OpenPositions", lambda r: r.update(credit_used="150.00"), "liability"),
+        ("OpenPositions", lambda r: r.pop("unpaid_charges"), "coverage"),
+        (
+            "OpenOrders",
+            lambda r: r["O1"].update(original="150.00", remaining="150.00"),
+            "commitment",
+        ),
+        ("TradesHistory", lambda r: r["rows"][0].update(price="20.00"), "Conflicting fill"),
+        ("TradesHistory", lambda r: r["rows"][1].pop("order"), "trade fields"),
+        ("TradesHistory", lambda r: r["rows"][1].update(at="2026-12-22T15:01:99Z"), "timestamp"),
+    ):
+        env.now += timedelta(minutes=1)
+        enqueue(signed, ctx)
+        run_refresh(env.worker, lambda: env.now, Fault)
+        result = account(signed, ctx)
+        assert result["revision"] == 1 and result["spot"] == opening
+        assert result["job"]["state"] == "failed" and reason in result["job"]["reason"], result[
+            "job"
+        ]
+
+
+def test_I02_R1_opaque_restart(env, signed):
+    from ami.bootstrap.recovery import verify
+    from ami.bootstrap.refresh import run_refresh
+    from ami.modules.portfolio.infrastructure import RecordedKraken
+
+    class Crash(Exception):
+        pass
+
+    requests = []
+
+    class Opaque(RecordedKraken):
+        def exchange(self, req):
+            op = req["operation"]
+            if op == "Ledgers" and crash:
+                raise Crash
+            if op == "TradesHistory":
+                token = req["params"]["cursor"]
+                requests.append(token)
+                r = self.recording(op, "second" if token else "")
+                r["cursor"] = {"next": "z"} if not token else {"next": "a"} if token == "z" else {}
+                return {"error": [], "result": r}
+            return super().exchange(req)
+
+    ctx = observed(signed)
+    enqueue(signed, ctx)
+    process(env)
+    run = enqueue(signed, ctx)
+    crash = True
+    with pytest.raises(Crash):
+        run_refresh(env.worker, lambda: env.now, Opaque)
+    assert requests == ["", "z", "a"]
+    with env.admin.open() as db:
+        assert verify(db)["observation_revision"] == 1
+    env.now += timedelta(seconds=30)
+    crash = False
+    run_refresh(env.worker, lambda: env.now, Opaque)
+    final = account(signed, ctx)
+    assert requests == ["", "z", "a"] and final["job"]["result"] == 2
+    assert final["spot"]["units"] == "65"
+    with env.admin.open() as db:
+        assert verify(db)["observation_revision"] == 2
+        assert (
+            db.execute("SELECT generation FROM refresh WHERE id=%s", (run,)).fetchone()[
+                "generation"
+            ]
+            == 2
+        )
+        db.execute("UPDATE staged_page SET cursor_out='z' WHERE cursor_in='a'")
+        with pytest.raises(RuntimeError, match="Unverified observation"):
+            verify(db)
+
+
+def test_I02_R2_confirmation_clock(env):
+    from conftest import ORIGIN, START
+    from fastapi.testclient import TestClient
+
+    from ami.bootstrap.api import app_for
+    from ami.bootstrap.recovery import verify
+
+    samples = []
+
+    def clock():
+        if samples:
+            env.now = START + timedelta(microseconds=samples.pop(0))
+        return env.now
+
+    with TestClient(
+        app_for(env.api, 8443, clock), base_url=ORIGIN, headers={"Origin": ORIGIN}
+    ) as c:
+        login = c.post(
+            API + "/session", headers={"X-AMI-CSRF": "login"}, json={"password": env.password}
+        )
+        c.headers["X-AMI-CSRF"] = login.json()["csrf"]
+        ctx = observed(c)
+        path = API + "/account/import-"
+        p = c.post(path + "preview", json=example(ctx)).json()
+        cmd = {**ctx, "command_id": cid(), "preview_id": p["preview_id"], "confirm": "import"}
+        # Initial guard twice, tentative publication, receipt at expiry, final guard.
+        samples[:] = [119990000, 119991000, 119992000, 120000000, 119999000]
+        response = c.post(path + "confirm", json=cmd)
+        with env.admin.open() as db:
+            row = db.execute(
+                """SELECT revision, (SELECT count(*) FROM observed_revision) AS recorded,
+                   (SELECT created FROM account_receipt) AS receipt, last_seen,release_blocked
+                   FROM observation CROSS JOIN owner_session"""
+            ).fetchone()
+            assert response.status_code == 409, row
+            assert not samples and row == {
+                "revision": 0,
+                "recorded": 0,
+                "receipt": None,
+                "last_seen": START + timedelta(minutes=2),
+                "release_blocked": True,
+            }
+            assert verify(db)["observation_revision"] == 0
+        assert stop(c).status_code == 200
+
+
+def test_I02_R2_order_principal(env, signed):
+    from ami.bootstrap.recovery import verify
+    from ami.bootstrap.refresh import run_refresh
+    from ami.modules.portfolio.infrastructure import RecordedKraken
+
+    class Orders(RecordedKraken):
+        def recording(self, op, cursor):
+            r = super().recording(op, cursor)
+            if self.incremental:
+                if op == "TradesHistory":
+                    for trade in r["rows"]:
+                        if trade["id"] in ("T1", "T2"):
+                            trade["order"] = "O1"
+                if op == "OpenOrders":
+                    r["O1"].update(filled=filled, remaining=remaining)
+                if op == "BalanceEx":
+                    r.update(holds={"O1": remaining}, held=remaining, available=available)
+            return r
+
+    ctx = observed(signed)
+    enqueue(signed, ctx)
+    process(env)
+    old = account(signed, ctx)["spot"]
+    for filled, remaining, available in (
+        ("0.00", "200.00", "2749.90"),
+        ("49.99", "150.01", "2799.89"),
+        ("50.01", "149.99", "2799.91"),
+        ("50.00", "150.00", "2799.90"),
+    ):
+        enqueue(signed, ctx)
+        run_refresh(env.worker, lambda: env.now, Orders)
+        v = account(signed, ctx)
+        if filled != "50.00":
+            assert v["job"]["state"] == "failed" and v["revision"] == 1 and v["spot"] == old
+            assert v["job"]["gap"]["order"] == "O1"
+        else:
+            assert v["revision"] == 2 and v["spot"]["available"] == available
+            assert v["spot"]["fees"] == "0.10" and len(v["spot"]["fills"]) == 2
+    # Same fills after the partial order is already reflected cannot advance it again.
+    for filled, remaining, available, outcome in (
+        ("100.00", "100.00", "2849.90", "failed"),
+        ("50.00", "150.00", "2799.90", "complete"),
+    ):
+        enqueue(signed, ctx)
+        run_refresh(env.worker, lambda: env.now, Orders)
+        replay = account(signed, ctx)
+        assert replay["revision"] == 2 and replay["job"]["state"] == outcome
+    with env.admin.open() as db:
+        assert verify(db)["observation_revision"] == 2
+
+
+def test_I02_R2_retained_binding(env, signed):
+    from ami.bootstrap.recovery import verify
+
+    ctx = observed(signed)
+    run = enqueue(signed, ctx)
+    process(env)
+    with env.admin.open() as db:
+        db.execute("UPDATE instrument SET eligibility='restricted', terms=NULL WHERE alias='COIN'")
+        assert verify(db)["observation_revision"] == 1
+        for path, value in (
+            ("{balances,credit_used}", "120.00"),
+            ("{scope,terms,base}", "OTHER"),
+            ("{scope,terms,pair}", "OTHERUSD"),
+            ("{scope,terms,tick}", "0.02"),
+        ):
+            with db.transaction(force_rollback=True):
+                db.execute(
+                    "UPDATE observation_input SET evidence=jsonb_set(evidence,%s,to_jsonb(%s::text)) WHERE run_id=%s",
+                    (path, value, run),
+                )
+                with pytest.raises(RuntimeError, match="Unverified observation"):
+                    verify(db)
+        assert verify(db)["observation_revision"] == 1
+
+
+def test_I02_R2_confirmation_replay(env, signed):
+    from ami.bootstrap.recovery import verify
+
+    ctx = observed(signed)
+    path = API + "/account/import-"
+
+    def accept(duplicate):
+        p = signed.post(path + "preview", json=example(ctx)).json()
+        cmd = {**ctx, "command_id": cid(), "preview_id": p["preview_id"], "confirm": "import"}
+        assert signed.post(path + "confirm", json=cmd).json() == {
+            "revision": 1,
+            "duplicate": duplicate,
+        }
+        return cmd
+
+    first, repeated = accept(False), accept(True)
+    enqueue(signed, ctx)
+    process(env)
+    env.now += timedelta(minutes=3)
+    with env.admin.open(True) as db:
+        assert verify(db)["observation_revision"] == 2
+        for cmd in (repeated, first):
+            key = cmd["command_id"]
+            db.execute(
+                "UPDATE account_receipt SET outcome=jsonb_set(outcome,'{revision}','99') WHERE id=%s",
+                (key,),
+            )
+            assert signed.post(path + "confirm", json=cmd).status_code == 409
+            with pytest.raises(RuntimeError, match="Unverified observation"):
+                verify(db)
+            db.execute(
+                "UPDATE account_receipt SET outcome=jsonb_set(outcome,'{revision}','1') WHERE id=%s",
+                (key,),
+            )
+            assert signed.post(path + "confirm", json=cmd).json() == {
+                "revision": 1,
+                "duplicate": cmd == repeated,
+            }
+        for change in (
+            "context_version=context_version+1",
+            "session_id=gen_random_uuid()",
+            "created=created+interval '2 minutes'",
+            "outcome=jsonb_set(outcome,'{duplicate}','false')",
+        ):
+            with db.transaction(force_rollback=True):
+                db.execute(
+                    "UPDATE account_receipt SET " + change + " WHERE id=%s",
+                    (repeated["command_id"],),
+                )
+                with pytest.raises(RuntimeError, match="Unverified observation"):
+                    verify(db)
+        assert verify(db)["observation_revision"] == 2
+
+
+def test_I02_R2_provider_inputs(env, signed):
+    from ami.bootstrap.refresh import run_refresh
+    from ami.modules.portfolio.infrastructure import RecordedKraken
+
+    class Source(RecordedKraken):
+        def recording(self, op, cursor):
+            calls.append(op)
+            r = super().recording(op, cursor)
+            if op == "GetApiKeyInfo" and permissions is not None:
+                r["permissions"] = permissions
+            if op == "Balance" and permissions is None:
+                r.update(cash="3000", units="60.00000000")
+            return r
+
+    ctx = observed(signed)
+    rights = ["funds", "orders", "trades", "ledger"]
+    for permissions in (dict.fromkeys(rights, False), rights[:-1], [*rights, False], None):
+        calls = []
+        enqueue(signed, ctx)
+        run_refresh(env.worker, lambda: env.now, Source)
+        v = account(signed, ctx)
+        if permissions is not None:
+            assert calls == ["GetApiKeyInfo"]
+            assert v["job"]["state"] == "failed" and v["revision"] == 0
+        else:
+            assert v["revision"] == 1 and v["spot"]["available"] == "2800.00"
