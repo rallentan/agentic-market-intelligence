@@ -1,6 +1,6 @@
 # AMI · Iteration plan
 
-**Planning draft 0.7 · 30 December 2026** · [Development roadmap](../design/22%20-%20Development%20Roadmap.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [Standards](00%20-%20Development%20Standards.md)
+**Planning draft 0.8 · 31 December 2026** · [Development roadmap](../design/22%20-%20Development%20Roadmap.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [Standards](00%20-%20Development%20Standards.md)
 
 **First demonstration.** Open the authenticated Windows dashboard, inspect a $12,000 synthetic portfolio, activate the master stop and see the same stop after a restart. The second demonstration uses a separate read-only Kraken observation view and shows the difference between a complete account snapshot and a partial import.
 
@@ -17,7 +17,7 @@ The [interview](../AMI%20-%20Requirements%20Interview.md) records owner decision
 | Next two | Detailed specification, tests, demonstration and completion checklist | Before starting the earlier of the pair |
 | Current iteration | Ordered implementation tasks and expected evidence | As each independently testable change lands |
 
-**After I02 · 31 December 2026.** [Owner acceptance](../reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) closes the synthetic I02 scope. The table below records the previous window. Before I03 implementation, reconcile I03, detail I04 and advance the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) through I07.
+**After I02 · 31 December 2026.** [Owner acceptance](../reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) closes the synthetic I02 scope. [I03](03%20-%20Portfolio%20Management.md) and [I04](04%20-%20Market%20Data.md) are detailed. The [completed checklist](../../STATUS.md#i02-planning-handoff) covers I03–I07. At I03 close, review I04, detail I05 and extend through I08.
 
 Check current prerequisites before coding. Split an oversized iteration into named parts under the existing ID. Preserve the original acceptance cases and record any change to the handoff.
 
@@ -36,7 +36,7 @@ For example, I02 introduces an account reader and extends the snapshot view. I01
 | I01 | [Application foundation](01%20-%20Application%20Foundation.md) | M0 design contracts | Sign in locally, inspect a fixture, stop, restart and restore in isolation. |
 | I02 | [Kraken integration](02%20-%20Kraken%20Integration.md) | I01 | Reconcile read-only balances, commitments and activity. Show dated security holdings and an interrupted refresh. |
 | I03 | [Portfolio management](03%20-%20Portfolio%20Management.md) | I02 | Reconcile value, availability, liabilities, mandate ownership and overlapping exposures. |
-| I04 | Market data | I02 identity, I03 mark contract | Trace a price and indicator to a completed interval. Discover an instrument and reject a symbol collision. |
+| I04 | [Market data](04%20-%20Market%20Data.md) | I02 identity, I03 mark contract | Trace a price and indicator to a completed interval. Discover an instrument and reject a symbol collision. |
 | I05 | Risk management | I03, I04 | Explain a marked drawdown, leverage alert, coverage gap and recovery without clearing the manual stop. |
 
 ### Phase II · Explain a decision
@@ -85,11 +85,11 @@ Entry conditions describe engineering dependencies. They do not authorize access
 
 | Iteration | Entry conditions | Include now | Defer and hand off |
 | --- | --- | --- | --- |
-| I02 · Kraken | Reviewed I01 checkpoint, isolated revision 005 copy, authenticated context, Stop and worker contracts | Synthetic account reads, stable IDs, scoped coverage, dated statement preview, commitments, fee matching, restart and visible discrepancies | I03 receives immutable opening and updated observations with times, exceptions, acquisition links and separate debt case. Defer valuation, streaming and execution. Private checks blocked. |
-| I03 · Portfolio | I02 published revisions, verified scope boundaries, holdings, holds and liability evidence | Dated fixture marks and FX, equity, availability, mandate scenarios, overlap, basis gaps, unrealized results and external flows | I04 gets exact mark requests. I05 gets versioned history and gaps. No assignment authority, tax exports or broker lot elections. |
+| I03 · Portfolio | Accepted I02 revision 007 fixture, scoped observations, dated statements, separate debt-v1 and injected marks | Dated fixture marks and FX, equity, availability, mandate scenarios, overlap, basis gaps, unrealized results and external flows | I04 gets exact mark requests. I05 gets versioned history and gaps. No assignment authority, tax exports or broker lot elections. |
 | I04 · Market data | I02 identities, I03 mark contract and evidence of rights for each external source | Technology shares, ETFs and crypto, instrument discovery, sessions, corporate actions, prices, conversion, usable times, closed intervals and indicators | I05 gets complete and degraded histories. I06 gets dated test inputs. I07 gets cutoff-aware evidence. Defer text research and model calls. |
 | I05 · Risk | I03 equity and external flows, I04 mark histories, versioned fixture assumptions for D1 | Rolling 30-day drawdown at an initial 20% limit, limit edits in fixtures, peak expiry, gaps, leverage alerts and liquidation proximity where supported | Give I06–I09 read-only results with assumptions and gaps. Defer real policy edits, automatic emergency action and forecast calibration. |
 | I06 · AI infrastructure | I01 operations and clock, I04 frozen inputs, synthetic rates and allowance. D4 processing rights and confirmed allowance before paid use. | [Provider adapters](../design/03%20-%20Agent%20Network%20Architecture.md) for OpenAI, Anthropic and Gemini, validated replies, timeouts, usage and [project-wide cost reservations](../design/18%20-%20Operating%20Cost%20Management.md). Start with recording transports. | I07–I09 receive versioned requests, validated results, explicit missing replies and cost receipts. Defer research ingestion, analyst recommendations and voting. Simulated calls cannot establish hosted coverage. |
+| I07 · Research intelligence | I04 cutoff and revision contracts, I06 metering and processing checks, rights by dataset and intended use | Freeze linked filing, sentiment, market and macro evidence at one cutoff. Preserve accession, publication and usable times, group syndicated sources, flag missing or restricted inputs and exclude future amendments. | Give I08 one shared packet with citations, versions, permitted summaries and gaps. I09 receives provenance and dissent inputs via I08. Defer analyst recommendations, voting and execution. |
 
 **I03 check.** Use $9,000 of holdings, $3,000 gross cash, $200 already held and $500 debt. Equity is $11,500. Only $2,800 of that cash is available. A missing acquisition price leaves gain unknown without deleting market value. A missing current mark prevents a verified total.
 
@@ -98,6 +98,8 @@ Entry conditions describe engineering dependencies. They do not authorize access
 **I05 check.** At a $15,000 peak and $12,000 current, intervention starts at exactly 20%. Remove that peak at the proposed 720-hour boundary with the remaining marks all $12,000. The drawdown restriction clears. A separately activated manual stop persists. With only ten days of marks, display observed coverage and withhold a verified all-clear.
 
 **I06 check.** Under OP-03 race two $10 reservations from different books against $16 project headroom. Admit one. After a timeout retain the unresolved $10 and display $6 remaining. Defer a further $10 round without calling a provider. Stop, alert handling and reconciliation remain available without model spend. Use a recorded alert in advance of the notification adapter. Test three distinct recorded provider replies and a malformed reply separately. A malformed reply cannot count as a hold.
+
+**I07 check.** Freeze a Friday filing, 12 syndicated mentions of one event, a missing sentiment feed, a completed price bar and an unreleased macro revision. Friday replay retains one originating event, the missing-feed warning and the prior macro vintage. A Monday amendment appears only in a new eligible packet. Omit display-only evidence from all hosted requests. Use synthetic examples until access is authorized.
 
 ## 4. Milestone exits and decisions
 

@@ -280,6 +280,8 @@ Use the [input mapping](03%20-%20Portfolio%20Management.md#i02-input-mapping) fo
 - [x] Check the assembled fixture for excluded operations, disclosure, unauthorized network calls and cross-book effects. Evidence applies only to exercised cases.
 - [x] Record actual impact, compatibility and rollback evidence. Investigate any change to I01 session or control behavior before close.
 - [x] Give I03 the immutable snapshot, as-of and coverage fields, commitments, liability state, gaps, acquisition evidence and fixture versions. Use the separate [debt-v1 input](../../backend/tests/debt-v1.json).
-- [ ] Complete the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist). Reconcile I03 with actual inputs, detail I04 and advance the near-term table through I07. Update [traceability](00%20-%20Requirements%20Traceability.md) and `STATUS.md`. Preserve unresolved D1 and D4 decisions.
+- [x] Complete the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist). Reconcile I03 with actual inputs, detail I04 and advance the near-term table through I07. Update [traceability](00%20-%20Requirements%20Traceability.md) and `STATUS.md`. Preserve unresolved D1 and D4 decisions.
+
+See the [completed I02 planning checklist](../../STATUS.md#i02-planning-handoff).
 
 [Return to the iteration plan](00%20-%20Iteration%20Plan.md) · [Review integration design](../design/10%20-%20Kraken%20Integration.md)

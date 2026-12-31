@@ -1,12 +1,12 @@
 # I03 · Portfolio management
 
-**Implementation specification 0.1 · 30 December 2026** · Planned · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [Standards](00%20-%20Development%20Standards.md)
+**Implementation specification 0.2 · 31 December 2026** · Ready for offline synthetic implementation · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Traceability](00%20-%20Requirements%20Traceability.md) · [Standards](00%20-%20Development%20Standards.md)
 
 **Owner outcome.** Select an observation and explain why $11,500 of net equity can coexist with only $2,800 of available USD. Inspect which holdings contribute, where exposures overlap and which answers depend on missing information.
 
 ## 1. Entry and limits
 
-Start after the [I02 handoff](02%20-%20Kraken%20Integration.md). Require a replayable published revision, the prior revision, exact instrument IDs, feed boundaries, commitment and fee links, basis evidence and explicit gaps. Reconcile the opening and incremental figures below before accepting the interface. A staged page or failed comparison is never a current position. Preserve [M0 restrictions](../Backlog.md) and any I02 exceptions. This plan assumes synthetic data and grants no account access.
+The [I02 handoff](02%20-%20Kraken%20Integration.md) was accepted for the synthetic scope at checkpoint `f0d2ba9`. Use an isolated revision 007 installation. Private I02-T10 remains blocked and is not an entry requirement for this work. Require a replayable published revision, the prior revision, exact instrument IDs, feed boundaries, commitment and fee links, basis evidence and explicit gaps. Reconcile the opening and incremental figures below before accepting the interface. A staged page or failed comparison is never a current position. Preserve [M0 restrictions](../Backlog.md) and any I02 exceptions. This plan assumes synthetic data and grants no account access.
 
 I03 owns the PF-01 calculation and display for reconciled cash, spot and conventional equity holdings. It supplies partial evidence for PF-05, PF-07, MD-02, MD-05, AU-02, RK-01 and UX-01. Apply [portfolio rules](../design/06%20-%20Investment%20and%20Portfolio%20Management.md) and [system acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md). Keep M1 open until the [roadmap](../design/22%20-%20Development%20Roadmap.md) evidence exists.
 
@@ -33,6 +33,10 @@ Read [ObservationStore.view](../../backend/src/ami/modules/portfolio/public.py) 
 | `statements` and current `job.gap` | Keep statement scopes separate. The authorized sources API pairs historical facts with current job status. A later failure leaves dated amounts intact and can invalidate their use for current availability. Do not backdate that diagnostic. |
 
 Replay S1 independently of spot. The paper opening prices are outside both sources. For the aligned debt example use [debt-v1](../../backend/tests/debt-v1.json) with the I03 reference marks below. Its liabilities must never enter the recorded spot account.
+
+**Cutoff and scope.** Bind the authorized book and context outside the reader. `view(at)` accepts an integer revision, not a timestamp. Pin the published history prefix available at the cutoff and use each scope’s latest eligible evidence within it. For fixture replay set the knowledge cutoff after publication and use the separate source instant for the independent mark. Before first publication show no verified result. Use `orders[native_id].confirmed_at` on each native order and preserve status. Reconcile repeated charge and receivable fields once. Keep statement rows within the selected synthetic account and statement ID. Do not assume that a holdings-only statement supplies commitments.
+
+**I04 boundary.** The accepted [Market Data public API](../../backend/src/ami/modules/market_data/public.py) supplies product terms, no prices. Define the minimum mark contract in I03.1 and inject deterministic fixtures. [I04](04%20-%20Market%20Data.md) later supplies eligible price and FX evidence behind it. No feed connection is required to start I03.
 
 ## 2. Owner view and calculation rules
 
@@ -75,7 +79,7 @@ Apply [commit boundaries](../design/26%20-%20Event%20Architecture%20and%20Transa
 
 | Task | Deliverable | Evidence |
 | --- | --- | --- |
-| I03.1 | Capture I02 replay inputs and define typed valuation and mark contracts | Old readers still work. Both I02 boundaries reconcile. |
+| I03.1 | Capture a fresh opening, S1, incremental refresh and failed follow-up. Define typed valuation and mark contracts | Pin actual revision IDs and publication times. Replay each prefix using T02. Old paper and observation readers still work. |
 | I03.2 | Implement pure valuation, conversion and availability | Exact arithmetic, missing data and debt cases T01–T05 |
 | I03.3 | Add attribution, lot coverage, overlapping exposure and flow classification | Conservation, provenance and scenarios T06–T09 |
 | I03.4 | Persist and publish derived revisions through the authorized workflow | Fresh and upgraded storage, rollback, concurrency and isolated restore T10–T11 |
@@ -89,7 +93,7 @@ Use independent synthetic cases. In **debt-v1** at 2026-12-22 15:00 UTC, supply 
 | Case | Exercise | Required observation | Supports |
 | --- | --- | --- | --- |
 | I03-T01 | Replay debt-v1 with overlapping history and a broker summary | Holdings $9,000, equity $11,500, available USD $2,800. No repeated posting or hold. | PF-01 |
-| I03-T02 | Replay I02 spot only, opening and completed, with independent $50 marks at both boundaries | 60 then 65 coins. Scope equity $6,000 then $6,199.90, free USD $2,800 then $2,749.90. Two fees totaling $0.10 remain deducted once. The older holdings-only statement cannot establish current combined coverage. | PF-01 |
+| I03-T02 | Replay I02 spot only, opening and completed, with independent $50 marks at both boundaries | 60 then 65 coins. Scope equity $6,000 then $6,199.90, free USD $2,800 then $2,749.90. Two fees totaling $0.10 remain deducted once. The older holdings-only statement cannot establish current combined coverage. After a failed follow-up, the current gap remains visible and replay of the opening still shows 60 units without the later warning. | PF-01 |
 | I03-T03 | Separately remove a required mark and debt evidence. Separately mark two units at EUR 40 with 1.25 USD/EUR and then remove FX, expire the mark or supply a future revision. | Missing or stale required inputs prevent a verified total. Valid conversion gives $100. Keep native quantities. Reject symbol collisions and later revisions at the earlier cutoff. | PF-01 |
 | I03-T04 | Add a $100 receivable and $10 unpaid charge to debt-v1, then settle the charge. Reserve 3 of 10 shares for sale. | Equity $11,590 before and after settling the charge. Free USD $2,800 then $2,790. Seven shares free, ten marked. | PF-01 |
 | I03-T05 | Separately supply conflicting holds, a known $25 funding deficit and a fully settled cash-only book | Flag the conflict, show the deficit without clamping it, and allow 100% cash with no required action. | PF-01, PF-05 |

@@ -2,13 +2,24 @@
 
 **31 December 2026 · I02 accepted · Offline synthetic scope**
 
-[Owner acceptance](docs/reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) followed successful independent regression verification and the owner walkthrough. Reviewed checkpoint `f0d2ba91388976a38cef54bc72bcb9c4db5e220a`. Next, advance the planning window to I03–I07 and detail I04 before starting I03.
+[Owner acceptance](docs/reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) followed successful independent regression verification and the owner walkthrough. Reviewed checkpoint `f0d2ba91388976a38cef54bc72bcb9c4db5e220a`. Next, begin [I03.1](docs/iterations/03%20-%20Portfolio%20Management.md#4-ordered-work-and-evidence) on isolated synthetic data.
 
 **M0 remains conditionally accepted. M1 remains open. I02-T10 is blocked.** [B01–B04 and B06](docs/Backlog.md) retain their dispositions. B05 stays complete. Private comparison requires B01–B03, D4 rights and separate owner authorization. Only offline synthetic data and disposable installations were used. Implementation verification did not use the owner installation or real accounts.
 
+## I02 planning handoff
+
+**31 December 2026 · Ready for I03.** [Planning checklist](docs/iterations/00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) complete. No I03 code or test results yet.
+
+- [x] **Handoff.** Matched revision 007 observation history, source boundaries, fee links, holdings, commitments and current gap semantics to I03. Keep debt-v1 separate. M0 restrictions carry forward.
+- [x] **Whole project.** Reviewed I01–I23 sequencing. No milestone or dependency changes. I03 defines the mark interface before I04 supplies feeds.
+- [x] **Next five.** [I03–I07](docs/iterations/00%20-%20Iteration%20Plan.md#3-near-term-work-boundaries) have explicit entry conditions, scope, exclusions and handoffs.
+- [x] **Next two.** [I03](docs/iterations/03%20-%20Portfolio%20Management.md) and [I04](docs/iterations/04%20-%20Market%20Data.md) each define architecture, protected behavior, 12 cases, owner demonstration and exit checks.
+- [x] **Current.** I03.1–I03.6 specify ordered work and evidence. Begin with pinned revision replay and injected marks. Preserve paper answers, Stop and historical evidence.
+- [x] **Readiness.** Reconciled the [matrix](docs/iterations/00%20-%20Requirements%20Traceability.md#i03i07-planning-coverage) with designs and the accepted contracts. D1 and D4 remain provisional. No planning gap blocks offline I03. At I03 close advance through I08 and detail I05.
+
 ## I02 verification
 
-[Specification 0.8 and impact](docs/iterations/02%20-%20Kraken%20Integration.md#remediation-02-implementation) · [Traceability](docs/iterations/00%20-%20Requirements%20Traceability.md#i02i06-planning-coverage) · [Owner walkthrough](README.md#replay-the-i02-account-example)
+[Specification 0.8 and impact](docs/iterations/02%20-%20Kraken%20Integration.md#remediation-02-implementation) · [Traceability](docs/iterations/00%20-%20Requirements%20Traceability.md#i03i07-planning-coverage) · [Owner walkthrough](README.md#replay-the-i02-account-example)
 
 **Actual impact.** B · Integrative, high regression risk, as assessed. Preserve tentative time observations through final session validation. Check statement receipts at their original base for both replay and recovery. Reconcile known principal against native order fulfillment, validate retained v1 terms independently of current eligibility and require recorded permission lists. Decimal balance comparisons tolerate equivalent scales. No schema, control path, dependency or paper contract change. Preserve uncertain evidence offline for forward repair.
 
@@ -72,7 +83,7 @@ Review 02 failed that build despite the passing inventory.
 - [x] **Next five.** [I02–I06](docs/iterations/00%20-%20Iteration%20Plan.md#3-near-term-work-boundaries) have entry conditions, scope, exclusions and handoffs.
 - [x] **Next two.** Updated I02 and detailed [I03](docs/iterations/03%20-%20Portfolio%20Management.md). Matched the observation replay, coverage gaps and independent debt example.
 - [x] **Current.** I02.1–I02.6 specify ordered work and expected evidence. Preserve I01 authorization, Stop, paper identities and recovery.
-- [x] **Readiness.** Cross-checked designs and [traceability](docs/iterations/00%20-%20Requirements%20Traceability.md#i02i06-planning-coverage). No planning gap blocks synthetic work. I02-T10 remains blocked. D1 and D4 assumptions remain provisional. At I02 close, review I03, detail I04 and extend through I07.
+- [x] **Readiness.** Cross-checked designs and [traceability](docs/iterations/00%20-%20Requirements%20Traceability.md#i03i07-planning-coverage). No planning gap blocks synthetic work. I02-T10 remains blocked. D1 and D4 assumptions remain provisional. At I02 close, review I03, detail I04 and extend through I07.
 
 ## Fifth remediation · historical evidence
 

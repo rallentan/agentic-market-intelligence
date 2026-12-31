@@ -1,6 +1,6 @@
 # AMI · Requirements traceability
 
-**Planning draft 0.8 · 30 December 2026** · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Requirements](../design/01%20-%20Software%20Requirements%20Specification.md) · [Acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md) · [Standards](00%20-%20Development%20Standards.md)
+**Planning draft 0.9 · 31 December 2026** · [Iteration plan](00%20-%20Iteration%20Plan.md) · [Requirements](../design/01%20-%20Software%20Requirements%20Specification.md) · [Acceptance cases](../design/21%20-%20Testing%20and%20Acceptance%20Criteria.md) · [Standards](00%20-%20Development%20Standards.md)
 
 **Baseline.** All 36 requirements have planned work. The [first review](../reviews/01%20-%20Application%20Foundation%20Review.md) led to [remediation](../reviews/01%20-%20Application%20Foundation%20Remediation.md). [Review 02](../reviews/01%20-%20Application%20Foundation%20Review%202.md#i01-acceptance-cases) failed four of nine I01 cases despite the passing automated suite. [Review 03](../reviews/01%20-%20Application%20Foundation%20Review%201.md) also failed T02, T05, T06 and T08. [Review 04](../reviews/01%20-%20Application%20Foundation%20Review%204.md) failed T03, T06, T07 and T08. [M0 owner decision](../reviews/01%20-%20Application%20Foundation%20Owner%20Acceptance.md) conditionally closes M0 for sequencing. Broader acceptance cases remain open. This register links design to evidence. Track results by scope. Early iterations supply partial evidence for several later requirements. A passing early test cannot close the entire requirement.
 
@@ -63,11 +63,11 @@
 
 | ID | Primary | Related | Design | Minimum observable evidence | Result |
 | --- | --- | --- | --- | --- | --- |
-| UX-01 | I18 | I01, I02, I03, I05, I07, I09, I11, I16 | 12, 19 | Traverse all seven modules by keyboard, inspect dissent and outcomes, and reach the stop inside a dialog. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| UX-01 | I18 | I01, I02, I03, I04, I05, I07, I09, I11, I16 | 12, 19 | Traverse all seven modules by keyboard, inspect dissent and outcomes, and reach the stop inside a dialog. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 | UX-02 | I11 | I01, I10 | 08, 12, 13 | Clarify an ambiguous protection. A context switch invalidates the preview. Confirm exact revised terms separately. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
-| UX-03 | I12 | I01, I02, I07, I09, I16, I18, I21 | 09, 11, 16, 19 | Recover permitted evidence, calculations, original decision, revisions and final effects after a source disappears. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| UX-03 | I12 | I01, I02, I04, I07, I09, I16, I18, I21 | 09, 11, 16, 19 | Recover permitted evidence, calculations, original decision, revisions and final effects after a source disappears. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 | OP-01 | I20 | I01, I02, I21 | 02, 15, 20 | Restrict Windows access to the PC, record downtime, use hosted models and prove a single active cloud installation. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
-| OP-02 | I15 | I01, I02, I18, I20 | 11, 20 | Verify Central time on both platforms, including 23 and 25 hourly slots and a single scheduled core review per local date. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
+| OP-02 | I15 | I01, I02, I04, I18, I20 | 11, 20 | Verify Central time on both platforms, including 23 and 25 hourly slots and a single scheduled core review per local date. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 | OP-03 | I06 | I01, I02, I04, I07, I15, I17, I19, I20 | 03, 18 | Reserve across books before paid work. Race two $10 requests for $16. Keep controls available at exhaustion. Recheck each added cost source. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
 | OP-04 | I22 | I16, I17, I19, I21, I23 | 16, 17, 21 | Compare against three benchmarks and unchanged holdings. Missing prospective evidence or failed controls keep live activation disabled. | Unrun |
 | OP-05 | I15 | I01, I12, I20, I21 | 14, 20 | Expire a rate-limited review, recover a stop notice and retry delivery without repeating a financial command. | [I01 fixture evidence](../../STATUS.md) · Full case unrun |
@@ -81,8 +81,11 @@ Record results using the full local case ID, such as I02-T05, alongside each app
 | [I01 tests](01%20-%20Application%20Foundation.md) | Local access, session boundaries, decimal fixture, book isolation, durable stop, failure states, clock and restore | The stop race requires an actual simulated sender in I12. Continuous coverage requires the cloud rehearsal. |
 | [I02 tests](02%20-%20Kraken%20Integration.md) | Identity, permission checks, account intake, holds, cursor recovery, duplicate prevention and statement exceptions | Valuation comes in I03. Instrument discovery expands in I04. Broker permissions require dated account evidence. |
 | [I03 tests](03%20-%20Portfolio%20Management.md#5-reference-inputs-and-acceptance-cases) | Reconciled valuation, distinct free balances, missing basis, overlapping exposures, attribution and immutable history | Market feeds arrive in I04 and risk in I05. No real account, tax election, delegated spending or execution evidence. |
+| [I04 tests](04%20-%20Market%20Data.md#5-acceptance-cases) | Identity, dated marks, revision eligibility, indicator inputs and recovery | Research packets follow in I07. No live entitlement or account evidence. |
 
-### I02–I06 planning coverage
+<a id="i02i06-planning-coverage"></a>
+
+### I03–I07 planning coverage
 
 [Review 02](../reviews/02%20-%20Kraken%20Integration%20Review%202.md) resolved ten findings from [Review 01](../reviews/02%20-%20Kraken%20Integration%20Review%201.md) after [Remediation 01](../reviews/02%20-%20Kraken%20Integration%20Remediation%201.md). Four blockers remained partial. [Remediation 02](../reviews/02%20-%20Kraken%20Integration%20Remediation%202.md) maps the five new Integration cases to those blockers. See [execution evidence](../../STATUS.md#i02-verification). Independent regression verification passed. [Owner acceptance](../reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) covers synthetic T01–T09. Synthetic outcomes do not close system-level cases. [M0 restrictions](../Backlog.md) remain in force.
 
@@ -96,7 +99,10 @@ Record results using the full local case ID, such as I02-T05, alongside each app
 | I02-T10 | PF-01, PF-02, OP-01 · dated private account comparison | Blocked · B01–B03, separate authorization and D4 evidence required |
 | I03-T01–T05, T10–T11 | PF-01 primary · equity, availability, coverage, publication and recovery. T05 also supports PF-05. | Unrun · synthetic |
 | I03-T06–T09, T12 | PF-07, MD-02, AU-02, MD-05, RK-01, UX-01 · basis, scenarios, exposure, flows and accessible display | Unrun · synthetic |
-| [Near-term checks](00%20-%20Iteration%20Plan.md#3-near-term-work-boundaries) | I04 · PF-03 and PF-06 instrument identity and cutoff. I05 · RK-01 and RK-04 risk. I06 · OP-03 shared spending and MD-06 provider isolation. | Planned · detailed case IDs follow at each boundary |
+| I04-T01–T05 | PF-02, PF-03 primary, PF-06, RK-01, MD-03, OP-02, OP-03 · identities, rights, FX, liquidity, calendars and actions | Unrun · synthetic |
+| I04-T06–T08 | PF-06, UX-03 · closed intervals, revisions and replay | Unrun · synthetic |
+| I04-T09–T12 | PF-06, RK-01, OP-03, UX-01, UX-03 · atomic publication, recovery, isolation and history | Unrun · synthetic |
+| [Near-term checks](00%20-%20Iteration%20Plan.md#3-near-term-work-boundaries) | I05 · RK-01 and RK-04 risk. I06 · OP-03 spending and MD-06 provider isolation. I07 · PF-06 primary, PF-03, MD-06, UX-03 and OP-03 dated evidence and rights. | Planned · detailed case IDs follow at each boundary |
 
 ### I01 local evidence
 
