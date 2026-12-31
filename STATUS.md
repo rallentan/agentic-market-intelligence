@@ -1,10 +1,10 @@
 # AMI implementation status
 
-**30 December 2026 · I02 Kraken integration · Remediation 02 · Synthetic scope**
+**31 December 2026 · I02 accepted · Offline synthetic scope**
 
-[Review 02](docs/reviews/02%20-%20Kraken%20Integration%20Review%202.md) resolved ten findings after [Remediation 01](docs/reviews/02%20-%20Kraken%20Integration%20Remediation%201.md). Codex implemented and self-reviewed [Remediation 02](docs/reviews/02%20-%20Kraken%20Integration%20Remediation%202.md) for the four remaining blockers and both new advisories. **Ready for independent regression verification.** No known synthetic blocker remains in self-review. Independent clearance, owner walkthrough, decision and reviewed checkpoint remain pending.
+[Owner acceptance](docs/reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) followed successful independent regression verification and the owner walkthrough. Reviewed checkpoint `f0d2ba91388976a38cef54bc72bcb9c4db5e220a`. Next, advance the planning window to I03–I07 and detail I04 before starting I03.
 
-**M0 remains conditionally accepted. M1 remains open. I02-T10 is blocked.** [B01–B04 and B06](docs/Backlog.md) retain their dispositions. B05 stays complete. Private comparison requires B01–B03, D4 rights and separate owner authorization. Only offline synthetic data and disposable installations were used. The owner's installation and real accounts remain untouched.
+**M0 remains conditionally accepted. M1 remains open. I02-T10 is blocked.** [B01–B04 and B06](docs/Backlog.md) retain their dispositions. B05 stays complete. Private comparison requires B01–B03, D4 rights and separate owner authorization. Only offline synthetic data and disposable installations were used. Implementation verification did not use the owner installation or real accounts.
 
 ## I02 verification
 

@@ -84,7 +84,7 @@ Record results using the full local case ID, such as I02-T05, alongside each app
 
 ### I02–I06 planning coverage
 
-[Review 02](../reviews/02%20-%20Kraken%20Integration%20Review%202.md) resolved ten findings from [Review 01](../reviews/02%20-%20Kraken%20Integration%20Review%201.md) after [Remediation 01](../reviews/02%20-%20Kraken%20Integration%20Remediation%201.md). Four blockers remained partial. [Remediation 02](../reviews/02%20-%20Kraken%20Integration%20Remediation%202.md) maps the five new Integration cases to those blockers. See [execution evidence](../../STATUS.md#i02-verification). Independent regression verification and owner acceptance remain pending. Synthetic outcomes do not close system-level cases. [M0 restrictions](../Backlog.md) remain in force.
+[Review 02](../reviews/02%20-%20Kraken%20Integration%20Review%202.md) resolved ten findings from [Review 01](../reviews/02%20-%20Kraken%20Integration%20Review%201.md) after [Remediation 01](../reviews/02%20-%20Kraken%20Integration%20Remediation%201.md). Four blockers remained partial. [Remediation 02](../reviews/02%20-%20Kraken%20Integration%20Remediation%202.md) maps the five new Integration cases to those blockers. See [execution evidence](../../STATUS.md#i02-verification). Independent regression verification passed. [Owner acceptance](../reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) covers synthetic T01–T09. Synthetic outcomes do not close system-level cases. [M0 restrictions](../Backlog.md) remain in force.
 
 | Local cases | Requirement contributions | Current evidence |
 | --- | --- | --- |

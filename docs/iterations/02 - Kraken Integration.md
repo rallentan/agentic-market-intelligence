@@ -1,6 +1,6 @@
 # I02 · Kraken integration
 
-**Implementation specification 0.8 · 30 December 2026** · Synthetic Remediation 02 · [Plan](00%20-%20Iteration%20Plan.md) · [Standards](00%20-%20Development%20Standards.md) · [Prerequisite · I01](01%20-%20Application%20Foundation.md)
+**Implementation specification 0.8 · 30 December 2026** · [Owner acceptance](../reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) · [Plan](00%20-%20Iteration%20Plan.md) · [Standards](00%20-%20Development%20Standards.md) · [Prerequisite · I01](01%20-%20Application%20Foundation.md)
 
 **Owner outcome.** Open an observation view, see what Kraken reports, distinguish cash from commitments and identify which products or time periods need more evidence. If a refresh fails, the owner can still see the last verified state, its age and the cause of the gap.
 
@@ -112,7 +112,7 @@ Run focused checks then one final All. On uncertainty withhold intake and the wo
 - **Recording.** Require a list of supported permission strings. Compare common cash and unit values at validated decimal precision. The recorded v1 instrument and pair terms apply to historical comparisons. The worker also checks current eligibility before collecting and publishing. A later restriction leaves valid history intact.
 - **Orders.** Compare each open USD order with unique principal by native reference. Known purchases give a minimum where earlier activity is missing. For an order already observed, the change in fulfillment must equal new principal over the verified interval. Fees remain separate. A contradiction retains the prior revision and a scoped gap.
 
-**Verification.** Codex self-review. One Windows PowerShell 5.1 `./scripts/Check.ps1 -Suite All` run passed 200 mandatory cases, exit 0, including isolated PostgreSQL cleanup. See [current verification](../../STATUS.md#i02-verification) for candidate identity and limits. No known synthetic blocker remains in self-review. Independent regression verification, owner walkthrough and acceptance remain pending. T10 stays blocked. No real entitlement or independent backup freshness was verified.
+**Verification.** Codex self-review. One Windows PowerShell 5.1 `./scripts/Check.ps1 -Suite All` run passed 200 mandatory cases, exit 0, including isolated PostgreSQL cleanup. See [current verification](../../STATUS.md#i02-verification) for candidate identity and limits. No known synthetic blocker remains in self-review. Independent regression verification passed. [Owner acceptance](../reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) records the successful walkthrough. T10 stays blocked. No real entitlement or independent backup freshness was verified.
 
 ## 2. What the owner sees
 
@@ -275,7 +275,7 @@ Use the [input mapping](03%20-%20Portfolio%20Management.md#i02-input-mapping) fo
 - [x] Run I01 regression plus I02-T01 through I02-T09 with synthetic data. Record the [candidate and observed results](../../STATUS.md#i02-verification).
 - [x] Record [Independent Review 01](../reviews/02%20-%20Kraken%20Integration%20Review%201.md) and [Remediation 01](../reviews/02%20-%20Kraken%20Integration%20Remediation%201.md).
 - [x] Record [Focused Independent Review 02](../reviews/02%20-%20Kraken%20Integration%20Review%202.md) and [Remediation 02](../reviews/02%20-%20Kraken%20Integration%20Remediation%202.md).
-- [ ] Record independent regression verification, owner walkthrough, decision and reviewed Git revision.
+- [x] Record independent regression verification, owner walkthrough, decision and reviewed Git revision `f0d2ba91388976a38cef54bc72bcb9c4db5e220a`.
 - [x] Record I02-T10 separately. **Blocked under M0.** If blocked, preserve the verified fixture scope and leave private API coverage unverified. After clearance, a separately permitted dated statement can support M1 for its covered scope.
 - [x] Check the assembled fixture for excluded operations, disclosure, unauthorized network calls and cross-book effects. Evidence applies only to exercised cases.
 - [x] Record actual impact, compatibility and rollback evidence. Investigate any change to I01 session or control behavior before close.

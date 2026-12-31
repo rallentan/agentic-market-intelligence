@@ -17,7 +17,7 @@ The [interview](../AMI%20-%20Requirements%20Interview.md) records owner decision
 | Next two | Detailed specification, tests, demonstration and completion checklist | Before starting the earlier of the pair |
 | Current iteration | Ordered implementation tasks and expected evidence | As each independently testable change lands |
 
-**After I01 · 30 December 2026.** [I01](01%20-%20Application%20Foundation.md) is conditionally accepted. [I02](02%20-%20Kraken%20Integration.md) and [I03 · Portfolio management](03%20-%20Portfolio%20Management.md) are detailed. The near-term window covers I02–I06. See the [completed checklist](../../STATUS.md#i01-planning-handoff). Apply the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) at each close. After I02, detail I04 alongside I03 and extend the window through I07.
+**After I02 · 31 December 2026.** [Owner acceptance](../reviews/02%20-%20Kraken%20Integration%20Owner%20Acceptance.md) closes the synthetic I02 scope. The table below records the previous window. Before I03 implementation, reconcile I03, detail I04 and advance the [rolling planning window](00%20-%20Development%20Standards.md#7-rolling-planning-window-checklist) through I07.
 
 Check current prerequisites before coding. Split an oversized iteration into named parts under the existing ID. Preserve the original acceptance cases and record any change to the handoff.
 
